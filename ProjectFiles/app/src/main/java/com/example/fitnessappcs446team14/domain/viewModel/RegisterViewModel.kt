@@ -1,0 +1,105 @@
+package com.example.fitnessappcs446team14.domain.viewModel
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.fitnessappcs446team14.ui.pages.register.userActions.RegisterEvent
+import com.example.fitnessappcs446team14.ui.pages.register.userActions.RegisterUiState
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class RegisterViewModel @Inject constructor() : ViewModel() {
+    private val _uiState = MutableStateFlow(RegisterUiState())
+    val uiState: StateFlow<RegisterUiState> = _uiState
+
+    fun onRegisterEvent(registerEvent: RegisterEvent) {
+        when(registerEvent) {
+            is RegisterEvent.ChangeName -> {
+                _uiState.update {
+                    it.copy(
+                        name = registerEvent.name
+                    )
+                }
+                checkValidInput()
+            }
+            is RegisterEvent.ChangeEmail -> {
+                _uiState.update {
+                    it.copy(
+                        email = registerEvent.email
+                    )
+                }
+                checkValidInput()
+            }
+            is RegisterEvent.ChangePassword -> {
+                _uiState.update {
+                    it.copy(
+                        password = registerEvent.password
+                    )
+                }
+                checkValidInput()
+            }
+            is RegisterEvent.ChangeConfirmPassword -> {
+                _uiState.update {
+                    it.copy(
+                        confirmPassword = registerEvent.confirmPassword
+                    )
+                }
+                checkValidInput()
+            }
+            RegisterEvent.Register -> {
+                _uiState.update {
+                    it.copy(
+                        loading = true
+                    )
+                }
+                onRegisterClick()
+            }
+        }
+    }
+
+    // TODO: Actually connect this up to our DB and save in a singleton of some sort
+    private fun onRegisterClick() {
+        // placeHolder
+        if (_uiState.value.password != _uiState.value.confirmPassword) {
+            _uiState.update {
+                it.copy(
+                    loading = false,
+                    errorMessage = "Passwords do not match"
+                )
+            }
+        } else {
+            _uiState.update {
+                it.copy(
+                    loading = false,
+                    errorMessage = "",
+                    success = true
+                )
+            }
+        }
+
+        viewModelScope.launch {
+            /* call repo */
+        }
+    }
+
+    private fun checkValidInput() {
+        _uiState.update {
+            it.copy(
+                isRegisterEnabled = isValidInput()
+            )
+        }
+    }
+
+    // TODO: Implement a better valid input check and add informative error messages
+    private fun isValidInput(): Boolean {
+        val state = _uiState.value
+        return state.name.isNotBlank() &&
+                state.email.isNotBlank() &&
+                state.password.length >= 6 &&
+                state.confirmPassword == state.password
+    }
+}

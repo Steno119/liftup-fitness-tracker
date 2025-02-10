@@ -8,7 +8,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.NavHostController
 import com.example.fitnessappcs446team14.navigation.Screen
 
@@ -55,4 +56,12 @@ fun BottomNavigationBar(navController: NavHostController) {
             label = { Text("Settings") }
         )
     }
+}
+
+@Preview(showBackground = true, showSystemUi = true)
+@Composable
+fun DefaultPreview() {
+    HomeScreen(
+        navController = NavHostController(LocalContext.current)
+    )
 }

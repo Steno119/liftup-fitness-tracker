@@ -1,1 +1,0 @@
-package com.example.fitnessappcs446team14.ui.pages.welcome
