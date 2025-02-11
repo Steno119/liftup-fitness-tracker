@@ -19,14 +19,27 @@ def login():
     password = data.get("password")
 
     user_account = user_collection.find_one({"username":username, "password":password})
-    documents = user_collection.find()
+
+    return jsonify({"success": True if user_account else False})
+
+@app.route("/add_user", methods= ["GET","POST"])
+def add_user():
+    data = request.get_json()
+    
+    username = data.get("username")
+    password = data.get("password")
+
+    user_account = user_collection.find_one({"username":username})
+    if user_account:
+        return jsonify({"success": False})
+    
+    user_account = user_collection.insert_one({"username":username, "password":password})
 
     return jsonify({"success": True if user_account else False})
 
 
 @app.route("/test", methods=["GET"])
 def test():
-
     return jsonify({"success": True})
 
 if __name__ == "__main__":
