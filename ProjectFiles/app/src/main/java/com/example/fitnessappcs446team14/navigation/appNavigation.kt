@@ -27,7 +27,7 @@ fun AppNavigation() {
             LoginScreen(
                 uiState = loginUiState,
                 navController = navController,
-                onLoginEvent = loginViewModel::onLoginClick
+                onLoginEvent = loginViewModel::onLoginEvent
             )
         }
         composable(Screen.Register.route) {

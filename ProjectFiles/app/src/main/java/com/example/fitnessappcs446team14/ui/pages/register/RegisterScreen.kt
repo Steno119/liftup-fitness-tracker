@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.navigation.NavHostController
+import com.example.fitnessappcs446team14.types.Password
 import com.example.fitnessappcs446team14.ui.pages.register.userActions.RegisterEvent
 import com.example.fitnessappcs446team14.ui.components.Logo
 import com.example.fitnessappcs446team14.ui.components.PasswordTextField
@@ -92,14 +93,18 @@ fun RegisterForm(
         )
 
         PasswordTextField(
-            value = uiState.password,
-            onValueChange = { onRegisterEvent(RegisterEvent.ChangePassword(it)) },
+            value = uiState.password.toString(),
+            onValueChange = { onRegisterEvent(
+                RegisterEvent.ChangePassword(Password(it.toCharArray()))
+            ) },
             label = "Password"
         )
 
         PasswordTextField(
-            value = uiState.confirmPassword,
-            onValueChange = { onRegisterEvent(RegisterEvent.ChangeConfirmPassword(it)) },
+            value = uiState.confirmPassword.toString(),
+            onValueChange = { onRegisterEvent(
+                RegisterEvent.ChangeConfirmPassword(Password(it.toCharArray()))
+            ) },
             label = "Confirm Password"
         )
 

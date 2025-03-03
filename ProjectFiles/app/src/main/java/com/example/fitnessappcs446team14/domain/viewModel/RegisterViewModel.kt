@@ -72,6 +72,8 @@ class RegisterViewModel @Inject constructor() : ViewModel() {
                 )
             }
         } else {
+            _uiState.value.password.clear()
+            _uiState.value.confirmPassword.clear()
             _uiState.update {
                 it.copy(
                     loading = false,
@@ -99,7 +101,7 @@ class RegisterViewModel @Inject constructor() : ViewModel() {
         val state = _uiState.value
         return state.name.isNotBlank() &&
                 state.email.isNotBlank() &&
-                state.password.length >= 6 &&
+                state.password.size >= 6 &&
                 state.confirmPassword == state.password
     }
 }

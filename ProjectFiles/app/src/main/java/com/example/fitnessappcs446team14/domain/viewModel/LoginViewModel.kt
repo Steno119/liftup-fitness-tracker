@@ -2,6 +2,7 @@ package com.example.fitnessappcs446team14.domain.viewModel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.fitnessappcs446team14.types.Password
 import com.example.fitnessappcs446team14.ui.pages.login.userActions.LoginEvent
 import com.example.fitnessappcs446team14.ui.pages.login.userActions.LoginUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -18,7 +19,7 @@ class LoginViewModel @Inject constructor() : ViewModel() {
     val uiState: StateFlow<LoginUiState> = _uiState
 
     // TODO: Actually connect this up to our DB and save in a singleton of some sort
-    fun onLoginClick(loginEvent: LoginEvent) {
+    fun onLoginEvent(loginEvent: LoginEvent) {
         when(loginEvent) {
             is LoginEvent.ClickLogin -> {
                 _uiState.update {
@@ -49,7 +50,10 @@ class LoginViewModel @Inject constructor() : ViewModel() {
 
     private fun verifyLogin() {
         // PlaceHolder
-        if (_uiState.value.email == "test@example.com" && _uiState.value.password == "password") {
+        if (_uiState.value.email == "test@example.com" &&
+            _uiState.value.password == Password("password".toCharArray())
+        ) {
+            _uiState.value.password.clear()
             _uiState.update {
                 it.copy(
                     loading = false,
@@ -82,6 +86,6 @@ class LoginViewModel @Inject constructor() : ViewModel() {
     // TODO: Implement a better valid input check and add informative error messages
     private fun isValidInput(): Boolean {
         val state = _uiState.value
-        return state.email.isNotBlank() && state.password.length >= 6
+        return state.email.isNotBlank() && state.password.size >= 6
     }
 }
