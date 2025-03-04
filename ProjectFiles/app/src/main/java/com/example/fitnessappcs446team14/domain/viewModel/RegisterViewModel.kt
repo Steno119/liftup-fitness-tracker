@@ -2,6 +2,7 @@ package com.example.fitnessappcs446team14.domain.viewModel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.fitnessappcs446team14.domain.useCase.LoginRegisterUseCases
 import com.example.fitnessappcs446team14.ui.pages.register.userActions.RegisterEvent
 import com.example.fitnessappcs446team14.ui.pages.register.userActions.RegisterUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -12,7 +13,9 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class RegisterViewModel @Inject constructor() : ViewModel() {
+class RegisterViewModel @Inject constructor(
+    private val loginRegisterUseCases: LoginRegisterUseCases
+) : ViewModel() {
     private val _uiState = MutableStateFlow(RegisterUiState())
     val uiState: StateFlow<RegisterUiState> = _uiState
 
@@ -56,14 +59,12 @@ class RegisterViewModel @Inject constructor() : ViewModel() {
                         loading = true
                     )
                 }
-                onRegisterClick()
+                validRegisterData()
             }
         }
     }
 
-    // TODO: Actually connect this up to our DB and save in a singleton of some sort
-    private fun onRegisterClick() {
-        // placeHolder
+    private fun validRegisterData() {
         if (_uiState.value.password != _uiState.value.confirmPassword) {
             _uiState.update {
                 it.copy(
@@ -72,19 +73,44 @@ class RegisterViewModel @Inject constructor() : ViewModel() {
                 )
             }
         } else {
+            verifyRegister()
             _uiState.value.password.clear()
             _uiState.value.confirmPassword.clear()
-            _uiState.update {
-                it.copy(
-                    loading = false,
-                    errorMessage = "",
-                    success = true
-                )
-            }
         }
+    }
 
+    private fun verifyRegister() {
         viewModelScope.launch {
-            /* call repo */
+            try {
+                val response = loginRegisterUseCases.loginRegister(
+                    username = uiState.value.email,
+                    password = uiState.value.password,
+                    newUser = true
+                )
+                if (response.data == true) {
+                    _uiState.update {
+                        it.copy(
+                            loading = false,
+                            success = true,
+                            errorMessage = ""
+                        )
+                    }
+                } else {
+                    _uiState.update {
+                        it.copy(
+                            loading = false,
+                            errorMessage = "Invalid register"
+                        )
+                    }
+                }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        loading = false,
+                        errorMessage = "Unexpected error"
+                    )
+                }
+            }
         }
     }
 

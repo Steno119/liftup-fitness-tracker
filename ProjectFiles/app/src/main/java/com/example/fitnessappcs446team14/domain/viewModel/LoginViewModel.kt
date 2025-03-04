@@ -2,6 +2,7 @@ package com.example.fitnessappcs446team14.domain.viewModel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.fitnessappcs446team14.domain.useCase.LoginRegisterUseCases
 import com.example.fitnessappcs446team14.types.Password
 import com.example.fitnessappcs446team14.ui.pages.login.userActions.LoginEvent
 import com.example.fitnessappcs446team14.ui.pages.login.userActions.LoginUiState
@@ -13,7 +14,9 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class LoginViewModel @Inject constructor() : ViewModel() {
+class LoginViewModel @Inject constructor(
+    private val loginRegisterUseCases: LoginRegisterUseCases
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow(LoginUiState())
     val uiState: StateFlow<LoginUiState> = _uiState
@@ -49,29 +52,38 @@ class LoginViewModel @Inject constructor() : ViewModel() {
     }
 
     private fun verifyLogin() {
-        // PlaceHolder
-        if (_uiState.value.email == "test@example.com" &&
-            _uiState.value.password == Password("password".toCharArray())
-        ) {
-            _uiState.value.password.clear()
-            _uiState.update {
-                it.copy(
-                    loading = false,
-                    success = true,
-                    errorMessage = ""
-                )
-            }
-        } else {
-            _uiState.update {
-                it.copy(
-                    loading = false,
-                    errorMessage = "Invalid credentials"
-                )
-            }
-        }
-
         viewModelScope.launch {
-            /* call repo */
+            try {
+                val response = loginRegisterUseCases.loginRegister(
+                    username = uiState.value.email,
+                    password = uiState.value.password,
+                    newUser = false
+                )
+                _uiState.value.password.clear()
+                if (response.data == true) {
+                    _uiState.update {
+                        it.copy(
+                            loading = false,
+                            success = true,
+                            errorMessage = ""
+                        )
+                    }
+                } else {
+                    _uiState.update {
+                        it.copy(
+                            loading = false,
+                            errorMessage = "Invalid credentials"
+                        )
+                    }
+                }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        loading = false,
+                        errorMessage = "Unexpected error"
+                    )
+                }
+            }
         }
     }
 
