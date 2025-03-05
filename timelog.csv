@@ -9,8 +9,11 @@ date,Nicholas,Stone,Justin,Dom,Ronaz,Franklin,task
 2025-02-05, 0.5, 0, 0, 0, 0, 0, Set up Android Studio Jetpack Compose Project
 2025-02-06, 0, 0, 1.5, 0, 0, 0, set up server and DB with basic endpoint
 2025-02-07, 2, 2, 0, 2, 0, 0, Created Login + Register + Welcome Pages (Pair Programming)
+2025-02-09, 0, 0, 0, 0, 2, 0, Login PR review, implementing changes to login/register
+2025-02-11, 0, 0, 0, 0, 1, 1, UML diagram
 2025-02-24, 0.5, 0.5, 0, 0, 0.5, 0, Decide on Roles for Demo 2
 2025-02-26, 0.5, 0.5, 0.5, 0, 0.5, 0, Discuss backend structure and calls
 2025-03-02, 0, 0, 1, 0, 0, 0, Created some new endpoints
 2025-03-03, 12, 0, 0, 2, 0, 0, Created MVVM for Calendar + Add Workout + View/Edit Workout+ Today + and pair-programmed the Kpis page.
 2025-03-02, 0, 0, 3, 0, 0, 0, Created more new endpoints
+2025-03-05, 0, 0, 0, 0, 4, 0, Architecture restructure, PR reviews
