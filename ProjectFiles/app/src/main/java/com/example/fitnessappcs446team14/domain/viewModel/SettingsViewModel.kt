@@ -6,6 +6,7 @@ import com.example.fitnessappcs446team14.ui.pages.settings.userActions.SettingsU
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
 import javax.inject.Inject
 
 @HiltViewModel
@@ -22,6 +23,10 @@ class SettingsViewModel @Inject constructor(): ViewModel() {
     }
 
     private fun onLogoutClicked() {
-        // Handle any logout logic (e.g., clearing user session)
+        _uiState.update {
+            it.copy(
+                logout = true
+            )
+        }
     }
 }

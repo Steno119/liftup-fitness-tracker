@@ -22,9 +22,9 @@ fun SettingsScreen(
     navController: NavHostController
 ) {
     if (uiState.logout) {
-        navController.navigate(Screen.Login.route) {
+        navController.navigate(Screen.Welcome.route) {
             // Clears back stack so user can't navigate back
-            popUpTo(Screen.Home.route) { inclusive = true }
+            popUpTo(Screen.Welcome.route) { inclusive = true }
         }
     }
 
