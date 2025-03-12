@@ -7,19 +7,31 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.fitnessappcs446team14.domain.viewModel.AddWorkoutViewModel
+import com.example.fitnessappcs446team14.domain.viewModel.CalendarViewModel
+import com.example.fitnessappcs446team14.domain.viewModel.DetailsViewModel
+import com.example.fitnessappcs446team14.domain.viewModel.KpiViewModel
 import com.example.fitnessappcs446team14.ui.pages.home.HomeScreen
 import com.example.fitnessappcs446team14.ui.pages.login.LoginScreen
 import com.example.fitnessappcs446team14.domain.viewModel.LoginViewModel
 import com.example.fitnessappcs446team14.ui.pages.register.RegisterScreen
 import com.example.fitnessappcs446team14.domain.viewModel.RegisterViewModel
 import com.example.fitnessappcs446team14.domain.viewModel.SettingsViewModel
+import com.example.fitnessappcs446team14.domain.viewModel.TodayViewModel
+import com.example.fitnessappcs446team14.ui.pages.addWorkout.AddWorkoutScreen
+import com.example.fitnessappcs446team14.ui.pages.calendar.CalendarScreen
+import com.example.fitnessappcs446team14.ui.pages.details.DetailsScreen
+import com.example.fitnessappcs446team14.ui.pages.details.userActions.DetailsUIState
+import com.example.fitnessappcs446team14.ui.pages.kpis.KpiScreen
 import com.example.fitnessappcs446team14.ui.pages.settings.SettingsScreen
+import com.example.fitnessappcs446team14.ui.pages.today.TodayScreen
+import com.example.fitnessappcs446team14.ui.pages.today.userActions.TodayUIState
 import com.example.fitnessappcs446team14.ui.pages.welcome.WelcomeScreen
 
 @Composable
 fun AppNavigation() {
     val navController = rememberNavController()
-    NavHost(navController = navController, startDestination = Screen.Welcome.route) {
+    NavHost(navController = navController, startDestination = Screen.Home.route) {
         composable(Screen.Welcome.route) { WelcomeScreen(navController = navController) }
         composable(Screen.Login.route) {
             val loginViewModel: LoginViewModel = hiltViewModel()
@@ -49,9 +61,52 @@ fun AppNavigation() {
                 navController = navController
             )
         }
-//        composable(Screen.Details.route) { backStackEntry ->
-//            val itemId = backStackEntry.arguments?.getString("itemId") ?: "DefaultID"
-//            DetailsScreen(navController, itemId)
-//        }
+        composable(Screen.Calendar.route) {
+            val CalendarViewModel: CalendarViewModel = hiltViewModel()
+            val calendarUiState by CalendarViewModel.uiState.collectAsState()
+            CalendarScreen(
+                uiState = calendarUiState,
+                navController = navController,
+                onCalendarEvent = CalendarViewModel::onCalendarEvent
+            )
+        }
+        composable(Screen.AddWorkout.route) {
+             val addWorkoutViewModel: AddWorkoutViewModel = hiltViewModel()
+             val addWorkoutUiState by addWorkoutViewModel.uiState.collectAsState()
+             AddWorkoutScreen(
+                 uiState = addWorkoutUiState,
+                 navController = navController,
+                 onEvent = addWorkoutViewModel::onAddWorkoutEvent
+             )
+        }
+        composable(Screen.Details.route) { backStackEntry ->
+            val itemId = backStackEntry.arguments?.getString("itemId") ?: "DefaultID"
+            val detailsViewModel: DetailsViewModel = hiltViewModel()
+            val detailsUiState by detailsViewModel.uiState.collectAsState()
+            DetailsScreen (
+                navController = navController,
+                workoutId = itemId,
+                uiState = detailsUiState,
+                onEvent = detailsViewModel::onDetailsEvent
+            )
+        }
+        composable(Screen.Today.route) {
+            val todayViewModel: TodayViewModel = hiltViewModel()
+            val todayUIState by todayViewModel.uiState.collectAsState()
+            TodayScreen(
+                todayUIState = todayUIState,
+                navHostController = navController,
+                onEvent = todayViewModel::onTodayEvent
+            )
+        }
+        composable(Screen.Kpis.route) {
+            val kpiViewModel: KpiViewModel = hiltViewModel()
+            val kpiUiState by kpiViewModel.uiState.collectAsState()
+            KpiScreen(
+                navController = navController,
+                onEvent = kpiViewModel::onKpiEvent,
+                uiState = kpiUiState
+            )
+        }
     }
 }

@@ -18,7 +18,7 @@ class LoginRegisterRepositoryImpl @Inject constructor(
         newUser: Boolean
     ): Resource<LoginRegisterResponse> {
         val loginRegisterRequest = LoginRegisterRequest(username = username, password = password)
-        val apiPostReqFunc: ApiPostReqFunc<LoginRegisterResponse> = { req ->
+        val apiPostReqFunc: ApiPostReqFunc<LoginRegisterRequest, LoginRegisterResponse> = { req ->
             if (newUser) {
                 loginRegisterApi.register(req)
             } else {

@@ -2,7 +2,6 @@ package com.example.fitnessappcs446team14.data.repository
 
 import android.util.Log
 import com.example.fitnessappcs446team14.common.Resource
-import com.example.fitnessappcs446team14.data.remote.api.loginRegister.LoginRegisterRequest
 import retrofit2.HttpException
 import retrofit2.Response
 import java.io.IOException
@@ -16,10 +15,10 @@ abstract class ApiHandleRepository {
         const val TAG = "ApiHandleRepository"
     }
 
-    suspend fun <T> apiPostReq(
-        apiPostReq: ApiPostReqFunc<T>,
-        userData: LoginRegisterRequest
-    ): Resource<T> {
+    suspend fun <Req, Res> apiPostReq(
+        apiPostReq: ApiPostReqFunc<Req, Res>,
+        userData: Req
+    ): Resource<Res> {
         return try { /* Automatically run on IoDispatcher since Retrofit switches automatically  */
             val response = apiPostReq(userData)
             if (response.isSuccessful) {
@@ -42,4 +41,4 @@ abstract class ApiHandleRepository {
 }
 
 
-typealias ApiPostReqFunc<T> = suspend (userData: LoginRegisterRequest) -> Response<T>
+typealias ApiPostReqFunc<Req, Res> = suspend (userData: Req) -> Response<Res>

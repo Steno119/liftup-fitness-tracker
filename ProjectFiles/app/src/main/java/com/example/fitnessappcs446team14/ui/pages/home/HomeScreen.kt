@@ -10,8 +10,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.example.fitnessappcs446team14.navigation.Screen
+import com.example.fitnessappcs446team14.ui.components.BottomNavigationBar
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -35,26 +37,21 @@ fun HomeScreen(navController: NavHostController) {
                 .padding(paddingValues),
             contentAlignment = Alignment.Center
         ) {
-            Text("Welcome to the Home Screen!")
+            // Add the Kpis button here
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Text("Welcome to the Home Screen!")
+                Spacer(modifier = Modifier.height(16.dp)) // Add some space
+                Button(
+                    onClick = { navController.navigate(Screen.Kpis.route) }, // Navigate to KpiScreen
+                    modifier = Modifier.padding(16.dp)
+                ) {
+                    Text("Kpis")
+                }
+            }
         }
-    }
-}
-
-@Composable
-fun BottomNavigationBar(navController: NavHostController) {
-    NavigationBar {
-        NavigationBarItem(
-            selected = false,
-            onClick = { navController.navigate(Screen.Home.route) },
-            icon = { Icon(Icons.Filled.Home, contentDescription = "Home") },
-            label = { Text("Home") }
-        )
-        NavigationBarItem(
-            selected = false,
-            onClick = { navController.navigate(Screen.Settings.route) },
-            icon = { Icon(Icons.Filled.Settings, contentDescription = "Settings") },
-            label = { Text("Settings") }
-        )
     }
 }
 

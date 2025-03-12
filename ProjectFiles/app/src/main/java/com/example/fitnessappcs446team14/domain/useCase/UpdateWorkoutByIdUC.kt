@@ -1,0 +1,28 @@
+package com.example.fitnessappcs446team14.domain.useCase
+
+import android.util.Log
+import com.example.fitnessappcs446team14.common.Resource
+import com.example.fitnessappcs446team14.types.WorkoutItem
+import com.example.fitnessappcs446team14.domain.repository.WorkoutRepository
+import javax.inject.Inject
+
+class UpdateWorkoutByIdUC @Inject constructor(
+    private val workoutRepository: WorkoutRepository
+) {
+    companion object {
+        const val UNEXPECTED_ERROR = "An unexpected error has occurred."
+        const val TAG = "UpdateWorkoutByIdUC"
+    }
+
+    suspend operator fun invoke(
+        workout: WorkoutItem,
+    ): Resource<Boolean> {
+        val result = workoutRepository.updateWorkoutById(workout)
+        return if (result.data != null) {
+            Resource.Success(result.data.success)
+        } else {
+            Log.e(TAG, UNEXPECTED_ERROR)
+            Resource.Error(UNEXPECTED_ERROR)
+        }
+    }
+}

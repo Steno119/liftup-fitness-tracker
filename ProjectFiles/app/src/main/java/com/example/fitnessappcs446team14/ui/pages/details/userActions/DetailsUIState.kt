@@ -1,0 +1,7 @@
+package com.example.fitnessappcs446team14.ui.pages.details.userActions
+
+import com.example.fitnessappcs446team14.types.WorkoutItem
+
+data class DetailsUIState (
+    val currentWorkout: WorkoutItem? = null,
+)

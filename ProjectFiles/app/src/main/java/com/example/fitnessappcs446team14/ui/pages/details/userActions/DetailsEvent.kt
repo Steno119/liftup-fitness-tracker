@@ -1,0 +1,10 @@
+package com.example.fitnessappcs446team14.ui.pages.details.userActions
+
+import com.example.fitnessappcs446team14.types.WorkoutItem
+
+interface DetailsEvent {
+    data class GetDetails(val workoutId: String): DetailsEvent
+    data class EditWorkout(val workout: WorkoutItem): DetailsEvent
+    data class DeleteWorkout(val workoutId: String): DetailsEvent
+    data class SaveWorkout(val workout: WorkoutItem): DetailsEvent
+}

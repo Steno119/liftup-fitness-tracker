@@ -6,7 +6,11 @@ sealed class Screen(val route: String) {
     data object Register : Screen("register")
     data object Login : Screen("login")
     data object Settings : Screen("settings")
+    data object Calendar : Screen("calendar")
+    data object AddWorkout : Screen("addWorkout")
+    data object Today : Screen("today")
     data object Details : Screen("details/{itemId}") {
         fun createRoute(itemId: String) = "details/$itemId"
-    } // This is left here as an example of something we may do down the road
+    }
+    data object Kpis : Screen("kpis")
 }

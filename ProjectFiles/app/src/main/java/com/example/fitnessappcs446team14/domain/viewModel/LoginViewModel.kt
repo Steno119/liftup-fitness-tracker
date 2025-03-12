@@ -3,7 +3,6 @@ package com.example.fitnessappcs446team14.domain.viewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.fitnessappcs446team14.domain.useCase.LoginRegisterUseCases
-import com.example.fitnessappcs446team14.types.Password
 import com.example.fitnessappcs446team14.ui.pages.login.userActions.LoginEvent
 import com.example.fitnessappcs446team14.ui.pages.login.userActions.LoginUiState
 import dagger.hilt.android.lifecycle.HiltViewModel

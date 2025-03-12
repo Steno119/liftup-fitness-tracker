@@ -1,0 +1,138 @@
+package com.example.fitnessappcs446team14.ui.pages.today
+
+import android.util.Log
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.example.fitnessappcs446team14.types.WorkoutItem
+import java.util.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ChevronLeft
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.ui.platform.LocalContext
+import java.text.SimpleDateFormat
+import java.util.Locale
+import androidx.compose.material3.Card
+import com.example.fitnessappcs446team14.ui.components.BottomNavigationBar
+import androidx.navigation.NavHostController
+import com.example.fitnessappcs446team14.ui.pages.today.userActions.TodayEvent
+import com.example.fitnessappcs446team14.ui.pages.today.userActions.TodayUIState
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TodayScreen(
+    navHostController: NavHostController,
+    todayUIState: TodayUIState,
+    onEvent: (TodayEvent) -> Unit,
+) {
+    val context = LocalContext.current
+    // Get the current date in the form "yyyy/MM/DD"
+    val todayDate = SimpleDateFormat("yyyy/MM/dd", Locale.getDefault()).format(Date())
+    val workoutItems = todayUIState.workoutItems
+
+    // Call the backend to get the list of workouts for today
+    LaunchedEffect(Unit) {
+        onEvent(TodayEvent.TodaysWorkouts(todayDate))
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text(
+                        text = "Today",
+                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.headlineSmall
+                    )
+                },
+                navigationIcon = {
+                    IconButton(onClick = { navHostController.navigate("home") }) {
+                        Icon(Icons.Filled.ChevronLeft, contentDescription = "Back")
+                    }
+                },
+                actions = {
+                    IconButton(onClick = { navHostController.navigate("addWorkout") }) {
+                        Icon(Icons.Filled.Add, contentDescription = "Add Workout")
+                    }
+                }
+            )
+        },
+        bottomBar = {
+            BottomNavigationBar(navHostController)
+        }
+    ) { paddingValues ->  // The Scaffold will pass padding values to avoid content overlap
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(
+                    top = paddingValues.calculateTopPadding(), // Add padding for the TopAppBar
+                    bottom = paddingValues.calculateBottomPadding() // Avoids overlap with BottomNavigation
+                )
+        ) {
+            item {
+                Text(
+                    text = todayDate,
+                    style = MaterialTheme.typography.headlineSmall,
+                    modifier = Modifier.padding(16.dp)
+                )
+            }
+
+            itemsIndexed(workoutItems) { index, workoutItem ->
+                // Add clickable modifier to navigate when the workout item is clicked
+                WorkoutItemCard(
+                    workoutItem = workoutItem,
+                    onClick = {
+                        // Ensure you're navigating to the correct route with the workoutItem.id
+                        val workoutId = workoutItem.id
+                        Log.d("Navigation", "Navigating to details with id: $workoutId")
+                        navHostController.navigate("details/$workoutId")
+                    }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun WorkoutItemCard(
+    workoutItem: WorkoutItem,
+    onClick: () -> Unit // Accept a click listener to handle navigation
+) {
+    Card(
+        modifier = Modifier
+            .padding(16.dp)
+            .fillMaxWidth()
+            .clickable(onClick = onClick), // Set the click listener
+        border = BorderStroke(1.dp, Color.Gray),
+        shape = RoundedCornerShape(8.dp)
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp)
+        ) {
+            Text(
+                text = workoutItem.yearMonth + "/" + (if (workoutItem.day < 10) "0" else "") + workoutItem.day,
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(bottom = 8.dp)
+            )
+            Text(
+                text = workoutItem.startTime + " - " + workoutItem.endTime,
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(bottom = 8.dp)
+            )
+            Text(
+                text = workoutItem.workoutName,
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(bottom = 8.dp)
+            )
+        }
+    }
+}
