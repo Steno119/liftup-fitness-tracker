@@ -18,10 +18,12 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.ui.platform.LocalContext
 import java.text.SimpleDateFormat
 import java.util.Locale
 import androidx.compose.material3.Card
+import androidx.compose.ui.Alignment
 import com.example.fitnessappcs446team14.ui.components.BottomNavigationBar
 import androidx.navigation.NavHostController
 import com.example.fitnessappcs446team14.ui.pages.today.userActions.TodayEvent
@@ -105,34 +107,48 @@ fun TodayScreen(
 @Composable
 fun WorkoutItemCard(
     workoutItem: WorkoutItem,
-    onClick: () -> Unit // Accept a click listener to handle navigation
+    onClick: () -> Unit
 ) {
     Card(
         modifier = Modifier
             .padding(16.dp)
             .fillMaxWidth()
-            .clickable(onClick = onClick), // Set the click listener
+            .clickable(onClick = onClick),
         border = BorderStroke(1.dp, Color.Gray),
         shape = RoundedCornerShape(8.dp)
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp)
-        ) {
-            Text(
-                text = workoutItem.yearMonth + "/" + (if (workoutItem.day < 10) "0" else "") + workoutItem.day,
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(bottom = 8.dp)
+        Box(modifier = Modifier.fillMaxWidth()) {
+            Icon(
+                imageVector = Icons.Default.Info,
+                contentDescription = "Tap for details",
+                tint = Color.Gray,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(8.dp)
             )
-            Text(
-                text = workoutItem.startTime + " - " + workoutItem.endTime,
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(bottom = 8.dp)
-            )
-            Text(
-                text = workoutItem.workoutName,
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(bottom = 8.dp)
-            )
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp)
+            ) {
+                Text(
+                    text = workoutItem.yearMonth + "/" + (if (workoutItem.day < 10) "0" else "") + workoutItem.day,
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
+                Text(
+                    text = workoutItem.startTime + " - " + workoutItem.endTime,
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
+                Text(
+                    text = workoutItem.workoutName,
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
+            }
         }
     }
 }
+
