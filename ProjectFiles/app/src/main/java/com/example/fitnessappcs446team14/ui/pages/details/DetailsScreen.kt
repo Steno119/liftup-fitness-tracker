@@ -16,13 +16,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.example.fitnessappcs446team14.types.Exercise
 import com.example.fitnessappcs446team14.types.KpiType
+import com.example.fitnessappcs446team14.types.KpiUnit
+import com.example.fitnessappcs446team14.types.Metric
 import com.example.fitnessappcs446team14.types.WorkoutItem
-import com.example.fitnessappcs446team14.types.toDisplayString
 import com.example.fitnessappcs446team14.ui.pages.details.userActions.DetailsEvent
 import com.example.fitnessappcs446team14.ui.pages.details.userActions.DetailsUIState
 import java.text.SimpleDateFormat
@@ -204,7 +208,7 @@ fun DetailsScreen(
                     onClick = {
                         val updatedWorkout = currentWorkout.copy(
                             exercises = currentWorkout.exercises + Exercise(
-                                "", KpiType.NA, "", KpiType.NA, "", KpiType.NA, "", KpiType.NA, ""
+                                "", emptyList()
                             )
                         )
                         onEvent(DetailsEvent.EditWorkout(updatedWorkout))
@@ -243,102 +247,121 @@ fun ExerciseBox(
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        // KPI 1
-        KpiInput(
-            1,
-            exercise.kpiType1,
-            exercise.kpiValue1,
-            { kpiType, kpiValue ->
-                val updatedExercises = currentWorkout.exercises.toMutableList()
-                updatedExercises[index] = exercise.copy(kpiType1 = kpiType, kpiValue1 = kpiValue)
-                onEvent(DetailsEvent.EditWorkout(currentWorkout.copy(exercises = updatedExercises)))
-            }
-        )
+        // Metrics List
+        exercise.kpis.forEachIndexed { metricIndex, metric ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 4.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                val fieldHeight = 56.dp // Set the height for all components
 
-        // KPI 2
-        KpiInput(
-            2,
-            exercise.kpiType2,
-            exercise.kpiValue2,
-            { kpiType, kpiValue ->
-                val updatedExercises = currentWorkout.exercises.toMutableList()
-                updatedExercises[index] = exercise.copy(kpiType2 = kpiType, kpiValue2 = kpiValue)
-                onEvent(DetailsEvent.EditWorkout(currentWorkout.copy(exercises = updatedExercises)))
-            }
-        )
+                // KPI Type Dropdown
+                var expandedType by remember { mutableStateOf(false) }
+                Box(modifier = Modifier.weight(1f)) {
+                    OutlinedButton(
+                        onClick = { expandedType = true },
+                        modifier = Modifier.fillMaxWidth().height(fieldHeight),
+                        contentPadding = PaddingValues(0.dp)
+                    ) {
+                        Text(
+                            metric.name.displayString,
+                            textAlign = TextAlign.Center,
+                            fontSize = 18.sp, // Increase font size
+                            fontWeight = FontWeight.Bold // Optional for better emphasis
+                        )
+                    }
+                    DropdownMenu(expanded = expandedType, onDismissRequest = { expandedType = false }) {
+                        KpiType.values().forEach { type ->
+                            DropdownMenuItem(
+                                text = { Text(type.displayString) },
+                                onClick = {
+                                    val updatedMetrics = exercise.kpis.toMutableList()
+                                    updatedMetrics[metricIndex] = metric.copy(name = type)
+                                    val updatedExercises = currentWorkout.exercises.toMutableList()
+                                    updatedExercises[index] = exercise.copy(kpis = updatedMetrics)
+                                    onEvent(DetailsEvent.EditWorkout(currentWorkout.copy(exercises = updatedExercises)))
+                                    expandedType = false
+                                }
+                            )
+                        }
+                    }
+                }
 
-        // KPI 3
-        KpiInput(
-            3,
-            exercise.kpiType3,
-            exercise.kpiValue3,
-            { kpiType, kpiValue ->
-                val updatedExercises = currentWorkout.exercises.toMutableList()
-                updatedExercises[index] = exercise.copy(kpiType3 = kpiType, kpiValue3 = kpiValue)
-                onEvent(DetailsEvent.EditWorkout(currentWorkout.copy(exercises = updatedExercises)))
-            }
-        )
+                Spacer(modifier = Modifier.width(8.dp))
 
-        // KPI 4
-        KpiInput(
-            4,
-            exercise.kpiType4,
-            exercise.kpiValue4,
-            { kpiType, kpiValue ->
-                val updatedExercises = currentWorkout.exercises.toMutableList()
-                updatedExercises[index] = exercise.copy(kpiType4 = kpiType, kpiValue4 = kpiValue)
-                onEvent(DetailsEvent.EditWorkout(currentWorkout.copy(exercises = updatedExercises)))
+                // Metric Value Input
+                OutlinedTextField(
+                    value = metric.value,
+                    onValueChange = {
+                        val updatedMetrics = exercise.kpis.toMutableList()
+                        updatedMetrics[metricIndex] = metric.copy(value = it)
+                        val updatedExercises = currentWorkout.exercises.toMutableList()
+                        updatedExercises[index] = exercise.copy(kpis = updatedMetrics)
+                        onEvent(DetailsEvent.EditWorkout(currentWorkout.copy(exercises = updatedExercises)))
+                    },
+                    label = { Text("Value") },
+                    modifier = Modifier.weight(1f).height(fieldHeight), // Match height
+                    singleLine = true
+                )
+
+                Spacer(modifier = Modifier.width(8.dp))
+
+                // KPI Unit Dropdown
+                var expandedUnit by remember { mutableStateOf(false) }
+                Box(modifier = Modifier.weight(1f)) {
+                    OutlinedButton(
+                        onClick = { expandedUnit = true },
+                        modifier = Modifier.fillMaxWidth().height(fieldHeight),
+                        contentPadding = PaddingValues(0.dp)
+                    ) {
+                        Text(
+                            metric.unit.displayString,
+                            textAlign = TextAlign.Center,
+                            fontSize = 18.sp, // Increase font size
+                            fontWeight = FontWeight.Bold // Optional for better emphasis
+                        )
+                    }
+
+                    DropdownMenu(expanded = expandedUnit, onDismissRequest = { expandedUnit = false }) {
+                        KpiUnit.values().forEach { unit ->
+                            DropdownMenuItem(
+                                text = { Text(unit.displayString) },
+                                onClick = {
+                                    val updatedMetrics = exercise.kpis.toMutableList()
+                                    updatedMetrics[metricIndex] = metric.copy(unit = unit)
+                                    val updatedExercises = currentWorkout.exercises.toMutableList()
+                                    updatedExercises[index] = exercise.copy(kpis = updatedMetrics)
+                                    onEvent(DetailsEvent.EditWorkout(currentWorkout.copy(exercises = updatedExercises)))
+                                    expandedUnit = false
+                                }
+                            )
+                        }
+                    }
+                }
             }
-        )
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
+            Button(
+                onClick = {
+                    val updatedExercises = currentWorkout.exercises.toMutableList()
+                    val updatedMetrics = exercise.kpis + Metric(KpiType.NA, "", KpiUnit.NA)
+                    updatedExercises[index] = exercise.copy(kpis = updatedMetrics)
+                    onEvent(DetailsEvent.EditWorkout(currentWorkout.copy(exercises = updatedExercises)))
+                }, // Ensures button stays on the left
+            ) {
+                Text("Add Metric")
+            }
+        }
 
         Spacer(modifier = Modifier.height(8.dp))
     }
 }
 
-@Composable
-fun KpiInput(
-    kpiNumber: Int,
-    kpiType: KpiType,
-    kpiValue: String,
-    onValueChange: (KpiType, String) -> Unit
-) {
-    var expanded by remember { mutableStateOf(false) } // To control dropdown visibility
 
-    Column {
-        Text("KPI " + kpiNumber.toString(), style = MaterialTheme.typography.labelMedium)
-
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            // Button to show the dropdown
-            Button(onClick = { expanded = !expanded }) {
-                Text(kpiType.toDisplayString()) // Displays the current selected KPI type
-            }
-
-            Spacer(modifier = Modifier.width(8.dp))
-
-            // TextField for the value
-            OutlinedTextField(
-                value = kpiValue,
-                onValueChange = { onValueChange(kpiType, it) },
-                label = { Text("Value") },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
-
-        // DropdownMenu for selecting a new KPI type
-        DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false } // Dismiss the dropdown when clicked outside
-        ) {
-            KpiType.values().forEach { type ->
-                DropdownMenuItem(
-                    text = { Text(type.toDisplayString()) },
-                    onClick = {
-                    onValueChange(type, kpiValue) // Update the KPI type without changing the value
-                    expanded = false // Close the dropdown after selection
-                })
-            }
-        }
-    }
-}
 

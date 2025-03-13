@@ -50,34 +50,49 @@ data class WorkoutItem(
     }
 }
 
-// An enum of kpi types
-enum class KpiType {
-    NA, SETS, REPS, WEIGHT, DURATION, DISTANCE, PACE, REST, CALORIES
+// An enum of kpi types with display strings
+enum class KpiType(val displayString: String) {
+    NA("N/A"),
+    SETS("Sets"),
+    REPS("Reps"),
+    WEIGHT("Weight"),
+    DURATION("Duration"),
+    DISTANCE("Distance"),
+    PACE("Pace"),
+    REST("Rest"),
+    CALORIES("Calories");
+
+    fun toDisplayString(): String = displayString
 }
 
-// A translation of a kpi type to a string
-fun KpiType.toDisplayString(): String {
-    return when (this) {
-        KpiType.NA -> "N/A"
-        KpiType.SETS -> "Sets"
-        KpiType.REPS -> "Reps"
-        KpiType.WEIGHT -> "Weight"
-        KpiType.DURATION -> "Duration"
-        KpiType.DISTANCE -> "Distance"
-        KpiType.PACE -> "Pace"
-        KpiType.REST -> "Rest"
-        KpiType.CALORIES -> "Calories"
-    }
+
+enum class KpiUnit(val displayString: String) {
+    NA("N/A"),
+    SETS("Sets"),
+    REPS("Reps"),
+    KG("kg"),
+    LBS("lbs"),
+    MIN("min"),
+    SEC("sec"),
+    M("m"),
+    KM("km"),
+    MI("mi"),
+    MPH("mph"),
+    KPH("kph"),
+    CAL("cal");
+
+    fun toDisplayString(): String = displayString
 }
+
 
 data class Exercise(
     val name: String,
-    val kpiType1: KpiType,
-    val kpiValue1: String,
-    val kpiType2: KpiType,
-    val kpiValue2: String,
-    val kpiType3: KpiType,
-    val kpiValue3: String,
-    val kpiType4: KpiType,
-    val kpiValue4: String
+    val kpis: List<Metric>
+)
+
+// A data class representing a metric
+data class Metric(
+    val name: KpiType,
+    val value: String,
+    val unit: KpiUnit
 )
