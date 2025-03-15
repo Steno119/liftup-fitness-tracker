@@ -2,6 +2,7 @@ package com.example.fitnessappcs446team14.ui.pages.home
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
@@ -23,6 +24,12 @@ fun HomeScreen(navController: NavHostController) {
             TopAppBar(
                 title = { Text("Home") },
                 actions = {
+                    // View Friends Button
+                    IconButton(onClick = { navController.navigate(Screen.Friends.route) }) {
+                        Icon(Icons.Filled.Group, contentDescription = "View Friends") // Change icon if needed
+                    }
+
+                    // Settings Button
                     IconButton(onClick = { navController.navigate(Screen.Settings.route) }) {
                         Icon(Icons.Filled.Settings, contentDescription = "Settings")
                     }
@@ -37,15 +44,14 @@ fun HomeScreen(navController: NavHostController) {
                 .padding(paddingValues),
             contentAlignment = Alignment.Center
         ) {
-            // Add the Kpis button here
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
                 Text("Welcome to the Home Screen!")
-                Spacer(modifier = Modifier.height(16.dp)) // Add some space
+                Spacer(modifier = Modifier.height(16.dp))
                 Button(
-                    onClick = { navController.navigate(Screen.Kpis.route) }, // Navigate to KpiScreen
+                    onClick = { navController.navigate(Screen.Kpis.route) },
                     modifier = Modifier.padding(16.dp)
                 ) {
                     Text("Kpis")
@@ -54,6 +60,7 @@ fun HomeScreen(navController: NavHostController) {
         }
     }
 }
+
 
 @Preview(showBackground = true, showSystemUi = true)
 @Composable

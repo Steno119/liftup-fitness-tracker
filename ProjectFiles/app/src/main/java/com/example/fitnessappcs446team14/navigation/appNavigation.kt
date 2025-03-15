@@ -7,6 +7,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.fitnessappcs446team14.domain.viewModel.AddFriendsViewModel
 import com.example.fitnessappcs446team14.domain.viewModel.AddWorkoutViewModel
 import com.example.fitnessappcs446team14.domain.viewModel.CalendarViewModel
 import com.example.fitnessappcs446team14.domain.viewModel.DetailsViewModel
@@ -18,6 +19,10 @@ import com.example.fitnessappcs446team14.ui.pages.register.RegisterScreen
 import com.example.fitnessappcs446team14.domain.viewModel.RegisterViewModel
 import com.example.fitnessappcs446team14.domain.viewModel.SettingsViewModel
 import com.example.fitnessappcs446team14.domain.viewModel.TodayViewModel
+import com.example.fitnessappcs446team14.domain.viewModel.ViewFriendsViewModel
+import com.example.fitnessappcs446team14.domain.viewModel.ViewOthersWorkoutViewModel
+import com.example.fitnessappcs446team14.domain.viewModel.ViewProfileViewModel
+import com.example.fitnessappcs446team14.ui.pages.addFriends.AddFriendsScreen
 import com.example.fitnessappcs446team14.ui.pages.addWorkout.AddWorkoutScreen
 import com.example.fitnessappcs446team14.ui.pages.calendar.CalendarScreen
 import com.example.fitnessappcs446team14.ui.pages.details.DetailsScreen
@@ -26,6 +31,10 @@ import com.example.fitnessappcs446team14.ui.pages.kpis.KpiScreen
 import com.example.fitnessappcs446team14.ui.pages.settings.SettingsScreen
 import com.example.fitnessappcs446team14.ui.pages.today.TodayScreen
 import com.example.fitnessappcs446team14.ui.pages.today.userActions.TodayUIState
+import com.example.fitnessappcs446team14.ui.pages.viewFriends.ViewFriendsScreen
+import com.example.fitnessappcs446team14.ui.pages.viewOthersWorkout.ViewOthersWorkoutScreen
+import com.example.fitnessappcs446team14.ui.pages.viewOthersWorkout.userActions.ViewOthersWorkoutUIState
+import com.example.fitnessappcs446team14.ui.pages.viewProfile.ViewProfileScreen
 import com.example.fitnessappcs446team14.ui.pages.welcome.WelcomeScreen
 
 @Composable
@@ -106,6 +115,47 @@ fun AppNavigation() {
                 navController = navController,
                 onEvent = kpiViewModel::onKpiEvent,
                 uiState = kpiUiState
+            )
+        }
+        composable(Screen.Friends.route) {
+            val friendsViewModel: ViewFriendsViewModel = hiltViewModel()
+            val friendsUiState by friendsViewModel.uiState.collectAsState()
+            ViewFriendsScreen(
+                uiState = friendsUiState,
+                navController = navController,
+                onEvent = friendsViewModel::onViewFriendsEvent
+            )
+        }
+        composable(Screen.FriendRequests.route) {
+            val friendRequestsViewModel: AddFriendsViewModel = hiltViewModel()
+            val friendRequestsUiState by friendRequestsViewModel.uiState.collectAsState()
+            AddFriendsScreen(
+                uiState = friendRequestsUiState,
+                navController = navController,
+                onEvent = friendRequestsViewModel::onAddFriendsEvent
+            )
+        }
+
+        composable(Screen.ViewProfile.route) { backStackEntry ->
+            val uid = backStackEntry.arguments?.getString("uid") ?: "DefaultID"
+            val viewProfileViewModel: ViewProfileViewModel = hiltViewModel()
+            val viewProfileUiState by viewProfileViewModel.uiState.collectAsState()
+            ViewProfileScreen(
+                navController = navController,
+                uid = uid,
+                uiState = viewProfileUiState,
+                onEvent = viewProfileViewModel::onViewProfileEvent
+            )
+        }
+        composable(Screen.ViewOthersWorkout.route) { backStackEntry ->
+            val uid = backStackEntry.arguments?.getString("uid") ?: "DefaultID"
+            val viewOthersWorkoutViewModel: ViewOthersWorkoutViewModel = hiltViewModel()
+            val viewOthersWorkoutUiState by viewOthersWorkoutViewModel.uiState.collectAsState()
+            ViewOthersWorkoutScreen(
+                navController = navController,
+                uid = uid,
+                uiState = viewOthersWorkoutUiState,
+                onEvent = viewOthersWorkoutViewModel::onViewOthersWorkout
             )
         }
     }
