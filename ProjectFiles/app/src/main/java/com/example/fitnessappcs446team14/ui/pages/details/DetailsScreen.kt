@@ -72,7 +72,10 @@ fun DetailsScreen(
                 }) {
                     Icon(Icons.Filled.Done, contentDescription = "Save")
                 }
-                IconButton(onClick = { workout?.let { onEvent(DetailsEvent.DeleteWorkout(it.id)) } }) {
+                IconButton(onClick = {
+                    workout?.let { onEvent(DetailsEvent.DeleteWorkout(it.id)) }
+                    navController.popBackStack()
+                }) {
                     Icon(Icons.Filled.Delete, contentDescription = "Delete")
                 }
             }

@@ -6,6 +6,7 @@ import com.example.fitnessappcs446team14.data.repository.WorkoutRepositoryImpl
 import com.example.fitnessappcs446team14.domain.repository.LoginRegisterRepository
 import com.example.fitnessappcs446team14.domain.repository.WorkoutRepository
 import com.example.fitnessappcs446team14.domain.useCase.AddWorkoutUC
+import com.example.fitnessappcs446team14.domain.useCase.DeleteWorkoutByIdUC
 import com.example.fitnessappcs446team14.domain.useCase.GetWorkoutByDayUC
 import com.example.fitnessappcs446team14.domain.useCase.GetWorkoutByIdUC
 import com.example.fitnessappcs446team14.domain.useCase.GetWorkoutByMonthUC
@@ -58,7 +59,8 @@ object AppModule {
             getWorkoutById = GetWorkoutByIdUC(workoutRepository),
             updateWorkoutById = UpdateWorkoutByIdUC(workoutRepository),
             getWorkoutByMonth = GetWorkoutByMonthUC(workoutRepository),
-            getWorkoutByDay = GetWorkoutByDayUC(workoutRepository)
+            getWorkoutByDay = GetWorkoutByDayUC(workoutRepository),
+            deleteWorkoutByIdUC = DeleteWorkoutByIdUC(workoutRepository)
         )
     }
 }

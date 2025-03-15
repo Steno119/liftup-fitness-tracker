@@ -3,6 +3,7 @@ package com.example.fitnessappcs446team14.domain.viewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.fitnessappcs446team14.common.Constants
+import com.example.fitnessappcs446team14.common.Resource
 import com.example.fitnessappcs446team14.ui.pages.calendar.userActions.CalendarEvent
 import com.example.fitnessappcs446team14.ui.pages.calendar.userActions.CalendarUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -73,11 +74,28 @@ class CalendarViewModel @Inject constructor(
                 }
             }
             is CalendarEvent.RemoveWorkoutDate -> {
-                // TODO: Remove the workout from the backend
-                _uiState.update {
-                    it.copy(
-                        workoutItems = it.workoutItems - calendarEvent.workout
+                viewModelScope.launch {
+                    val deleteWorkoutResponse = workoutUseCases.deleteWorkoutByIdUC(
+                        id = calendarEvent.workout.id
                     )
+                    if (deleteWorkoutResponse is Resource.Error) {
+                        // TODO: handle error response when deleting workout
+                        return@launch
+                    }
+
+                    val refreshWorkoutsResponse = workoutUseCases.getWorkoutByMonth(
+                        user = Constants.TEST_USERNAME, // TODO: update this user
+                        yearMonth = _uiState.value.currentMonth
+                    )
+                    if (refreshWorkoutsResponse.data == null) {
+                        // TODO: handle error response when re-fetching
+                        return@launch
+                    }
+                    _uiState.update {
+                        it.copy(
+                            workoutItems = refreshWorkoutsResponse.data
+                        )
+                    }
                 }
             }
             is CalendarEvent.EditWorkoutDate -> {

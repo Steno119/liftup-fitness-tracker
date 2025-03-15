@@ -2,6 +2,7 @@ package com.example.fitnessappcs446team14.domain.viewModel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.fitnessappcs446team14.common.Resource
 import com.example.fitnessappcs446team14.domain.useCase.WorkoutUseCases
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -41,9 +42,15 @@ class DetailsViewModel @Inject constructor(
                 )
             }
             is DetailsEvent.DeleteWorkout -> {
-                // TODO: Make this call the backend
-                // Actually...the backend doesn't even have this functionality yet....
-
+                viewModelScope.launch {
+                    val deleteWorkoutResponse = workoutUseCases.deleteWorkoutByIdUC(
+                        id = detailsEvent.workoutId
+                    )
+                    if (deleteWorkoutResponse is Resource.Error) {
+                        // TODO: handle error response when deleting workout
+                        return@launch
+                    }
+                }
             }
             is DetailsEvent.SaveWorkout -> {
                 viewModelScope.launch {

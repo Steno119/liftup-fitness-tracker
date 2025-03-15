@@ -2,6 +2,7 @@ package com.example.fitnessappcs446team14.domain.repository
 
 import com.example.fitnessappcs446team14.common.Resource
 import com.example.fitnessappcs446team14.data.remote.api.addWorkout.AddWorkoutResponse
+import com.example.fitnessappcs446team14.data.remote.api.deleteWorkoutById.DeleteWorkoutByIdResponse
 import com.example.fitnessappcs446team14.data.remote.api.getWorkoutById.GetWorkoutByIdResponse
 import com.example.fitnessappcs446team14.data.remote.api.getWorkoutByMonth.GetWorkoutByMonthResponse
 import com.example.fitnessappcs446team14.data.remote.api.updateWorkoutById.UpdateWorkoutByIdResponse
@@ -26,4 +27,8 @@ interface WorkoutRepository {
         user: String = "",
         yearMonth: String = "",
     ): Resource<GetWorkoutByMonthResponse>
+
+    suspend fun deleteWorkoutById(
+        id: String = "",
+    ): Resource<DeleteWorkoutByIdResponse>
 }

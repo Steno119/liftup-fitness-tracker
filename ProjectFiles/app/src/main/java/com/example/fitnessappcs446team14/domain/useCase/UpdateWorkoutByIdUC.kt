@@ -4,6 +4,7 @@ import android.util.Log
 import com.example.fitnessappcs446team14.common.Resource
 import com.example.fitnessappcs446team14.types.WorkoutItem
 import com.example.fitnessappcs446team14.domain.repository.WorkoutRepository
+import com.example.fitnessappcs446team14.domain.useCase.DeleteWorkoutByIdUC.Companion.FAILED
 import javax.inject.Inject
 
 class UpdateWorkoutByIdUC @Inject constructor(
@@ -19,7 +20,7 @@ class UpdateWorkoutByIdUC @Inject constructor(
     ): Resource<Boolean> {
         val result = workoutRepository.updateWorkoutById(workout)
         return if (result.data != null) {
-            Resource.Success(result.data.success)
+            if (result.data.success) Resource.Success(true) else Resource.Error(FAILED)
         } else {
             Log.e(TAG, UNEXPECTED_ERROR)
             Resource.Error(UNEXPECTED_ERROR)

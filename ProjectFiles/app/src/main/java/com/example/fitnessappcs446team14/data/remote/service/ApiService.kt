@@ -2,6 +2,8 @@ package com.example.fitnessappcs446team14.data.remote.service
 
 import com.example.fitnessappcs446team14.data.remote.api.addWorkout.AddWorkoutRequest
 import com.example.fitnessappcs446team14.data.remote.api.addWorkout.AddWorkoutResponse
+import com.example.fitnessappcs446team14.data.remote.api.deleteWorkoutById.DeleteWorkoutByIdRequest
+import com.example.fitnessappcs446team14.data.remote.api.deleteWorkoutById.DeleteWorkoutByIdResponse
 import com.example.fitnessappcs446team14.data.remote.api.getWorkoutById.GetWorkoutByIdRequest
 import com.example.fitnessappcs446team14.data.remote.api.getWorkoutById.GetWorkoutByIdResponse
 import com.example.fitnessappcs446team14.data.remote.api.getWorkoutByMonth.GetWorkoutByMonthRequest
@@ -40,4 +42,8 @@ interface ApiService {
     @Headers("Content-Type: application/json")
     @POST("get_workout_by_month")
     suspend fun getWorkoutByMonth(@Body userData: GetWorkoutByMonthRequest): Response<GetWorkoutByMonthResponse>
+
+    @Headers("Content-Type: application/json")
+    @POST("delete_workout_by_id")
+    suspend fun deleteWorkoutById(@Body userData: DeleteWorkoutByIdRequest): Response<DeleteWorkoutByIdResponse>
 }

@@ -5,5 +5,6 @@ data class WorkoutUseCases(
     val getWorkoutByDay: GetWorkoutByDayUC,
     val getWorkoutById: GetWorkoutByIdUC,
     val getWorkoutByMonth: GetWorkoutByMonthUC,
-    val updateWorkoutById: UpdateWorkoutByIdUC
+    val updateWorkoutById: UpdateWorkoutByIdUC,
+    val deleteWorkoutByIdUC: DeleteWorkoutByIdUC
 )
