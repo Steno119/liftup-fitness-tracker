@@ -49,6 +49,8 @@ fun CalendarScreen(
 ) {
     val context = LocalContext.current
 
+    val snackbarHostState = remember { SnackbarHostState() }
+
     // Use the current month from the uiState directly (it's already in the "yyyy/MM" format)
     val currentMonthFormatted = uiState.currentMonth.ifEmpty {
         // If the currentMonth is empty, use the current month in "yyyy/MM" format
@@ -62,6 +64,12 @@ fun CalendarScreen(
     // Automatically load the events for the current month on screen creation
     LaunchedEffect(Unit) {
         onCalendarEvent(CalendarEvent.GetMonth(currentMonthFormatted))
+    }
+    LaunchedEffect(uiState.snackbarState) {
+        if (uiState.snackbarState.showMessage) {
+            snackbarHostState.showSnackbar(uiState.snackbarState.message)
+            onCalendarEvent(CalendarEvent.DismissSnackbar)
+        }
     }
 
     // Function to navigate to the full workout page (temporary)
@@ -88,6 +96,7 @@ fun CalendarScreen(
             )
         },
         bottomBar = { BottomNavigationBar(navController) },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         content = {
             Column(modifier = Modifier.padding(it), verticalArrangement = Arrangement.Center) {
                 // Switch month buttons

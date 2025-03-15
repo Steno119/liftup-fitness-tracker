@@ -12,6 +12,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import javax.inject.Inject
 import com.example.fitnessappcs446team14.domain.useCase.WorkoutUseCases
+import com.example.fitnessappcs446team14.types.SnackbarState
+import com.example.fitnessappcs446team14.types.SnackbarType
 import kotlinx.coroutines.launch
 
 @HiltViewModel
@@ -24,6 +26,13 @@ class CalendarViewModel @Inject constructor(
 
     fun onCalendarEvent(calendarEvent: CalendarEvent) {
         when(calendarEvent) {
+            is CalendarEvent.DismissSnackbar -> {
+                _uiState.update {
+                    it.copy(
+                        snackbarState = SnackbarState()
+                    )
+                }
+            }
             is CalendarEvent.GetMonth -> {
                 viewModelScope.launch {
                     val response = workoutUseCases.getWorkoutByMonth(
@@ -37,7 +46,7 @@ class CalendarViewModel @Inject constructor(
                     }
                     _uiState.update {
                         it.copy(
-                            workoutItems = response.data
+                            workoutItems = response.data,
                         )
                     }
                 }
@@ -119,7 +128,12 @@ class CalendarViewModel @Inject constructor(
 
                     _uiState.update {
                         it.copy(
-                            workoutItems = refreshWorkoutsResponse.data
+                            workoutItems = refreshWorkoutsResponse.data,
+                            snackbarState = SnackbarState(
+                                showMessage = true,
+                                type = SnackbarType.INFO,
+                                message = "Workout successfully updated"
+                            )
                         )
                     }
                 }
