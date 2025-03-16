@@ -24,6 +24,18 @@ class CalendarViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(CalendarUiState())
     val uiState: StateFlow<CalendarUiState> = _uiState
 
+    private fun showToast(type: SnackbarType, message: String) {
+        _uiState.update {
+            it.copy(
+                snackbarState = SnackbarState(
+                    showMessage = true,
+                    type = type,
+                    message = message,
+                )
+            )
+        }
+    }
+
     fun onCalendarEvent(calendarEvent: CalendarEvent) {
         when(calendarEvent) {
             is CalendarEvent.DismissSnackbar -> {
@@ -41,7 +53,10 @@ class CalendarViewModel @Inject constructor(
                     )
 
                     if (response.data == null) {
-                        // TODO: Actually handle error response properly
+                        showToast(
+                            type = SnackbarType.ERROR,
+                            message = response.message?: "Failed to retrieve workouts",
+                        )
                         return@launch
                     }
                     _uiState.update {
@@ -63,16 +78,26 @@ class CalendarViewModel @Inject constructor(
                         workout = calendarEvent.newWorkout
                     )
                     if (addWorkoutResponse.data == null) {
-                        // TODO: handle error response when adding
+                        showToast(
+                            type = SnackbarType.ERROR,
+                            message = addWorkoutResponse.message?: "Failed to create workout",
+                        )
                         return@launch
                     }
+                    showToast(
+                        type = SnackbarType.SUCCESS,
+                        message = "Workout successfully created",
+                    )
 
                     val refreshWorkoutsResponse = workoutUseCases.getWorkoutByMonth(
                         user = Constants.TEST_USERNAME, // TODO: update this user
                         yearMonth = _uiState.value.currentMonth
                     )
                     if (refreshWorkoutsResponse.data == null) {
-                        // TODO: handle error response when re-fetching
+                        showToast(
+                            type = SnackbarType.ERROR,
+                            message = refreshWorkoutsResponse.message?: "Failed to retrieve workouts",
+                        )
                         return@launch
                     }
                     _uiState.update {
@@ -88,16 +113,26 @@ class CalendarViewModel @Inject constructor(
                         id = calendarEvent.workout.id
                     )
                     if (deleteWorkoutResponse is Resource.Error) {
-                        // TODO: handle error response when deleting workout
+                        showToast(
+                            type = SnackbarType.ERROR,
+                            message = deleteWorkoutResponse.message?: "Failed to remove workout",
+                        )
                         return@launch
                     }
+                    showToast(
+                        type = SnackbarType.SUCCESS,
+                        message = "Workout successfully removed",
+                    )
 
                     val refreshWorkoutsResponse = workoutUseCases.getWorkoutByMonth(
                         user = Constants.TEST_USERNAME, // TODO: update this user
                         yearMonth = _uiState.value.currentMonth
                     )
                     if (refreshWorkoutsResponse.data == null) {
-                        // TODO: handle error response when re-fetching
+                        showToast(
+                            type = SnackbarType.ERROR,
+                            message = refreshWorkoutsResponse.message?: "Failed to retrieve workouts",
+                        )
                         return@launch
                     }
                     _uiState.update {
@@ -113,27 +148,32 @@ class CalendarViewModel @Inject constructor(
                         workout = calendarEvent.newWorkout
                     )
                     if (updateWorkoutResponse.data != true) {
-                        // TODO: handle error response when updating
+                        showToast(
+                            type = SnackbarType.ERROR,
+                            message = updateWorkoutResponse.message?: "Failed to update workout",
+                        )
                         return@launch
                     }
+                    showToast(
+                        type = SnackbarType.SUCCESS,
+                        message = "Workout successfully updated",
+                    )
 
                     val refreshWorkoutsResponse = workoutUseCases.getWorkoutByMonth(
                         user = Constants.TEST_USERNAME, // TODO: update this user
                         yearMonth = _uiState.value.currentMonth
                     )
                     if (refreshWorkoutsResponse.data == null) {
-                        // TODO: handle error response when updating
+                        showToast(
+                            type = SnackbarType.ERROR,
+                            message = refreshWorkoutsResponse.message?: "Failed to retrieve workouts",
+                        )
                         return@launch
                     }
 
                     _uiState.update {
                         it.copy(
                             workoutItems = refreshWorkoutsResponse.data,
-                            snackbarState = SnackbarState(
-                                showMessage = true,
-                                type = SnackbarType.INFO,
-                                message = "Workout successfully updated"
-                            )
                         )
                     }
                 }
