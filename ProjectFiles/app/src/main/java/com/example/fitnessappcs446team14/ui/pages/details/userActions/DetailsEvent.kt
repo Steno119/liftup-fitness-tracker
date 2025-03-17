@@ -7,4 +7,5 @@ interface DetailsEvent {
     data class EditWorkout(val workout: WorkoutItem): DetailsEvent
     data class DeleteWorkout(val workoutId: String): DetailsEvent
     data class SaveWorkout(val workout: WorkoutItem): DetailsEvent
+    data object DismissSnackbar: DetailsEvent
 }

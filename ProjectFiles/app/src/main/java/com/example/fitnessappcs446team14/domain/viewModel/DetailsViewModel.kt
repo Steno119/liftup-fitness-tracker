@@ -4,12 +4,15 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.fitnessappcs446team14.common.Resource
 import com.example.fitnessappcs446team14.domain.useCase.WorkoutUseCases
+import com.example.fitnessappcs446team14.types.SnackbarState
+import com.example.fitnessappcs446team14.types.SnackbarType
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import javax.inject.Inject
 import com.example.fitnessappcs446team14.ui.pages.details.userActions.DetailsEvent
 import com.example.fitnessappcs446team14.ui.pages.details.userActions.DetailsUIState
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 @HiltViewModel
@@ -20,15 +23,37 @@ class DetailsViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(DetailsUIState())
     val uiState: StateFlow<DetailsUIState> = _uiState
 
+    private fun showSnackbar(type: SnackbarType, message: String) {
+        _uiState.update {
+            it.copy(
+                snackbarState = SnackbarState(
+                    showMessage = true,
+                    type = type,
+                    message = message,
+                )
+            )
+        }
+    }
+
     fun onDetailsEvent(detailsEvent: DetailsEvent) {
         when(detailsEvent) {
+            is DetailsEvent.DismissSnackbar -> {
+                _uiState.update {
+                    it.copy(
+                        snackbarState = SnackbarState()
+                    )
+                }
+            }
             is DetailsEvent.GetDetails -> {
                 viewModelScope.launch {
                     val response = workoutUseCases.getWorkoutById(
                         id = detailsEvent.workoutId
                     )
                     if (response.data == null) {
-                        // TODO: handle error in getting workout
+                        showSnackbar(
+                            type = SnackbarType.ERROR,
+                            message = response.message?: "Failed to retrieve workout details"
+                        )
                         return@launch
                     }
                     _uiState.value = DetailsUIState(
@@ -47,7 +72,10 @@ class DetailsViewModel @Inject constructor(
                         id = detailsEvent.workoutId
                     )
                     if (deleteWorkoutResponse is Resource.Error) {
-                        // TODO: handle error response when deleting workout
+                        showSnackbar(
+                            type = SnackbarType.ERROR,
+                            message = deleteWorkoutResponse.message?: "Failed to remove workout"
+                        )
                         return@launch
                     }
                 }
@@ -58,7 +86,10 @@ class DetailsViewModel @Inject constructor(
                         workout = detailsEvent.workout
                     )
                     if (response.data != true) {
-                        // TODO: handle error in updating workout
+                        showSnackbar(
+                            type = SnackbarType.ERROR,
+                            message = response.message?: "Failed to save workout"
+                        )
                         return@launch
                     }
                 }
