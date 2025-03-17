@@ -19,7 +19,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.ui.platform.LocalContext
 import java.text.SimpleDateFormat
 import java.util.Locale
 import androidx.compose.material3.Card
@@ -36,14 +35,20 @@ fun TodayScreen(
     todayUIState: TodayUIState,
     onEvent: (TodayEvent) -> Unit,
 ) {
-    val context = LocalContext.current
     // Get the current date in the form "yyyy/MM/DD"
     val todayDate = SimpleDateFormat("yyyy/MM/dd", Locale.getDefault()).format(Date())
     val workoutItems = todayUIState.workoutItems
+    val snackbarHostState = remember { SnackbarHostState() }
 
     // Call the backend to get the list of workouts for today
     LaunchedEffect(Unit) {
         onEvent(TodayEvent.TodaysWorkouts(todayDate))
+    }
+    LaunchedEffect(todayUIState.snackbarState) {
+        if (todayUIState.snackbarState.showMessage) {
+            snackbarHostState.showSnackbar(todayUIState.snackbarState.message)
+            onEvent(TodayEvent.DismissSnackbar)
+        }
     }
 
     Scaffold(
@@ -70,7 +75,8 @@ fun TodayScreen(
         },
         bottomBar = {
             BottomNavigationBar(navHostController)
-        }
+        },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { paddingValues ->  // The Scaffold will pass padding values to avoid content overlap
         LazyColumn(
             modifier = Modifier
