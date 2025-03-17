@@ -24,7 +24,7 @@ class CalendarViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(CalendarUiState())
     val uiState: StateFlow<CalendarUiState> = _uiState
 
-    private fun showToast(type: SnackbarType, message: String) {
+    private fun showSnackbar(type: SnackbarType, message: String) {
         _uiState.update {
             it.copy(
                 snackbarState = SnackbarState(
@@ -53,7 +53,7 @@ class CalendarViewModel @Inject constructor(
                     )
 
                     if (response.data == null) {
-                        showToast(
+                        showSnackbar(
                             type = SnackbarType.ERROR,
                             message = response.message?: "Failed to retrieve workouts",
                         )
@@ -78,13 +78,13 @@ class CalendarViewModel @Inject constructor(
                         workout = calendarEvent.newWorkout
                     )
                     if (addWorkoutResponse.data == null) {
-                        showToast(
+                        showSnackbar(
                             type = SnackbarType.ERROR,
                             message = addWorkoutResponse.message?: "Failed to create workout",
                         )
                         return@launch
                     }
-                    showToast(
+                    showSnackbar(
                         type = SnackbarType.SUCCESS,
                         message = "Workout successfully created",
                     )
@@ -94,7 +94,7 @@ class CalendarViewModel @Inject constructor(
                         yearMonth = _uiState.value.currentMonth
                     )
                     if (refreshWorkoutsResponse.data == null) {
-                        showToast(
+                        showSnackbar(
                             type = SnackbarType.ERROR,
                             message = refreshWorkoutsResponse.message?: "Failed to retrieve workouts",
                         )
@@ -113,13 +113,13 @@ class CalendarViewModel @Inject constructor(
                         id = calendarEvent.workout.id
                     )
                     if (deleteWorkoutResponse is Resource.Error) {
-                        showToast(
+                        showSnackbar(
                             type = SnackbarType.ERROR,
                             message = deleteWorkoutResponse.message?: "Failed to remove workout",
                         )
                         return@launch
                     }
-                    showToast(
+                    showSnackbar(
                         type = SnackbarType.SUCCESS,
                         message = "Workout successfully removed",
                     )
@@ -129,7 +129,7 @@ class CalendarViewModel @Inject constructor(
                         yearMonth = _uiState.value.currentMonth
                     )
                     if (refreshWorkoutsResponse.data == null) {
-                        showToast(
+                        showSnackbar(
                             type = SnackbarType.ERROR,
                             message = refreshWorkoutsResponse.message?: "Failed to retrieve workouts",
                         )
@@ -148,13 +148,13 @@ class CalendarViewModel @Inject constructor(
                         workout = calendarEvent.newWorkout
                     )
                     if (updateWorkoutResponse.data != true) {
-                        showToast(
+                        showSnackbar(
                             type = SnackbarType.ERROR,
                             message = updateWorkoutResponse.message?: "Failed to update workout",
                         )
                         return@launch
                     }
-                    showToast(
+                    showSnackbar(
                         type = SnackbarType.SUCCESS,
                         message = "Workout successfully updated",
                     )
@@ -164,7 +164,7 @@ class CalendarViewModel @Inject constructor(
                         yearMonth = _uiState.value.currentMonth
                     )
                     if (refreshWorkoutsResponse.data == null) {
-                        showToast(
+                        showSnackbar(
                             type = SnackbarType.ERROR,
                             message = refreshWorkoutsResponse.message?: "Failed to retrieve workouts",
                         )

@@ -10,5 +10,5 @@ sealed interface CalendarEvent {
     data class ShowAddEventDialog(val show: Boolean, val date: String): CalendarEvent
     data class ShowEditEventDialog(val show: Boolean, val selectedEvent: WorkoutItem?): CalendarEvent
     data class ShowWorkoutList(val show: Boolean, val workoutItems: List<WorkoutItem>): CalendarEvent
-    object DismissSnackbar: CalendarEvent
+    data object DismissSnackbar: CalendarEvent
 }
