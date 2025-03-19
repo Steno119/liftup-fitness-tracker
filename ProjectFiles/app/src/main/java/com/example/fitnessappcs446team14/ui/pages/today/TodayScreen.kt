@@ -2,7 +2,6 @@ package com.example.fitnessappcs446team14.ui.pages.today
 
 import android.util.Log
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -16,12 +15,9 @@ import com.example.fitnessappcs446team14.types.WorkoutItem
 import java.util.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.ui.platform.LocalContext
 import java.text.SimpleDateFormat
@@ -75,78 +71,34 @@ fun TodayScreen(
         bottomBar = {
             BottomNavigationBar(navHostController)
         }
-    ) { paddingValues ->
-        // The Scaffold will pass padding values to avoid content overlap
-        val scrollState = rememberLazyListState()
-        val isAtBottom = remember { derivedStateOf {
-            scrollState.layoutInfo.visibleItemsInfo.lastOrNull()?.index == scrollState.layoutInfo.totalItemsCount - 1
-        } }
-
-        // Track when the chevron is clicked
-        var scrollToBottom by remember { mutableStateOf(false) }
-
-        Box(modifier = Modifier.fillMaxSize()) {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(
-                        top = paddingValues.calculateTopPadding(), // Add padding for the TopAppBar
-                        bottom = paddingValues.calculateBottomPadding() // Avoids overlap with BottomNavigation
-                    ),
-                state = scrollState // Set the scrollState for this LazyColumn
-            ) {
-                item {
-                    Text(
-                        text = todayDate,
-                        style = MaterialTheme.typography.headlineSmall,
-                        modifier = Modifier.padding(16.dp)
-                    )
-                }
-
-                itemsIndexed(workoutItems) { index, workoutItem ->
-                    // Add clickable modifier to navigate when the workout item is clicked
-                    WorkoutItemCard(
-                        workoutItem = workoutItem,
-                        onClick = {
-                            // Ensure you're navigating to the correct route with the workoutItem.id
-                            val workoutId = workoutItem.id
-                            Log.d("Navigation", "Navigating to details with id: $workoutId")
-                            navHostController.navigate("details/$workoutId")
-                        }
-                    )
-                }
+    ) { paddingValues ->  // The Scaffold will pass padding values to avoid content overlap
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(
+                    top = paddingValues.calculateTopPadding(), // Add padding for the TopAppBar
+                    bottom = paddingValues.calculateBottomPadding() // Avoids overlap with BottomNavigation
+                )
+        ) {
+            item {
+                Text(
+                    text = todayDate,
+                    style = MaterialTheme.typography.headlineSmall,
+                    modifier = Modifier.padding(16.dp)
+                )
             }
 
-            // Show the down chevron if not at the bottom
-            if (!isAtBottom.value) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(16.dp)
-                        .size(40.dp) // Adjust the size of the circle
-                        .background(Color.Gray, shape = CircleShape) // Circular gray background
-                        .clickable {
-                            // Trigger the scroll action by updating the state
-                            scrollToBottom = true
-                        }
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.ArrowDownward,
-                        contentDescription = "Scroll Down",
-                        modifier = Modifier
-                            .align(Alignment.Center)
-                            .size(24.dp), // Adjust the size of the chevron icon
-                        tint = Color.White // Optional: set the chevron icon color to white
-                    )
-                }
-            }
-        }
-
-        // LaunchedEffect that responds to the scrollToBottom state change
-        LaunchedEffect(scrollToBottom) {
-            if (scrollToBottom) {
-                scrollState.animateScrollToItem(scrollState.layoutInfo.totalItemsCount - 1)
-                scrollToBottom = false // Reset the state after the scroll action
+            itemsIndexed(workoutItems) { index, workoutItem ->
+                // Add clickable modifier to navigate when the workout item is clicked
+                WorkoutItemCard(
+                    workoutItem = workoutItem,
+                    onClick = {
+                        // Ensure you're navigating to the correct route with the workoutItem.id
+                        val workoutId = workoutItem.id
+                        Log.d("Navigation", "Navigating to details with id: $workoutId")
+                        navHostController.navigate("details/$workoutId")
+                    }
+                )
             }
         }
     }
