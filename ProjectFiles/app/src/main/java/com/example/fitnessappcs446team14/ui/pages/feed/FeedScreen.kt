@@ -129,7 +129,7 @@ fun WorkoutPost(workout: WorkoutItem) {
                                     text = kpi.name.displayString
                                 )
                                 Text(
-                                    text = kpi.value
+                                    text = kpi.value + " " + kpi.unit
                                 )
                             }
                         }
@@ -211,12 +211,6 @@ fun DefaultPreview() {
                         Metric(name = KpiType.REST, value = "50", unit = KpiUnit.KPH),
                         Metric(name = KpiType.REST, value = "50", unit = KpiUnit.KPH),
                         Metric(name = KpiType.REST, value = "50", unit = KpiUnit.KPH)
-                    )),
-                    Exercise(name = "exercis2", kpis = listOf(
-                        Metric(name = KpiType.REST, value = "50", unit = KpiUnit.KPH)
-                    )),
-                    Exercise(name = "exercis3", kpis = listOf(
-                        Metric(name = KpiType.REST, value = "10", unit = KpiUnit.KPH)
                     ))
                 )
             )
