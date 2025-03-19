@@ -1,12 +1,16 @@
 package com.example.fitnessappcs446team14.dependencyInjection
 
 import com.example.fitnessappcs446team14.data.remote.service.ApiService
+import com.example.fitnessappcs446team14.data.repository.FeedRepositoryImpl
 import com.example.fitnessappcs446team14.data.repository.LoginRegisterRepositoryImpl
 import com.example.fitnessappcs446team14.data.repository.WorkoutRepositoryImpl
+import com.example.fitnessappcs446team14.domain.repository.FeedRepository
 import com.example.fitnessappcs446team14.domain.repository.LoginRegisterRepository
 import com.example.fitnessappcs446team14.domain.repository.WorkoutRepository
 import com.example.fitnessappcs446team14.domain.useCase.AddWorkoutUC
 import com.example.fitnessappcs446team14.domain.useCase.DeleteWorkoutByIdUC
+import com.example.fitnessappcs446team14.domain.useCase.FeedUseCases
+import com.example.fitnessappcs446team14.domain.useCase.GetFeedUC
 import com.example.fitnessappcs446team14.domain.useCase.GetWorkoutByDayUC
 import com.example.fitnessappcs446team14.domain.useCase.GetWorkoutByIdUC
 import com.example.fitnessappcs446team14.domain.useCase.GetWorkoutByMonthUC
@@ -61,6 +65,24 @@ object AppModule {
             getWorkoutByMonth = GetWorkoutByMonthUC(workoutRepository),
             getWorkoutByDay = GetWorkoutByDayUC(workoutRepository),
             deleteWorkoutByIdUC = DeleteWorkoutByIdUC(workoutRepository)
+        )
+    }
+
+    @Singleton
+    @Provides
+    fun provideFeedRepository(
+        feedApi: ApiService
+    ): FeedRepository {
+        return FeedRepositoryImpl(feedApi)
+    }
+
+    @Singleton
+    @Provides
+    fun provideFeedUseCases(
+        feedRepository: FeedRepository
+    ): FeedUseCases {
+        return FeedUseCases(
+            getFeed = GetFeedUC(feedRepository)
         )
     }
 }
