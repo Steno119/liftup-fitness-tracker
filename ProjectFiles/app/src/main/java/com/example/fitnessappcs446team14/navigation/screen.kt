@@ -5,7 +5,7 @@ sealed class Screen(val route: String) {
     data object Home : Screen("home")
     data object Register : Screen("register")
     data object Login : Screen("login")
-    data object Profile : Screen("profile")
+    data object Settings : Screen("settings")
     data object Calendar : Screen("calendar")
     data object AddWorkout : Screen("addWorkout")
     data object Today : Screen("today")
