@@ -3,6 +3,11 @@ package com.example.fitnessappcs446team14.domain.viewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.fitnessappcs446team14.domain.useCase.FeedUseCases
+import com.example.fitnessappcs446team14.types.Exercise
+import com.example.fitnessappcs446team14.types.KpiType
+import com.example.fitnessappcs446team14.types.KpiUnit
+import com.example.fitnessappcs446team14.types.Metric
+import com.example.fitnessappcs446team14.types.WorkoutItem
 import com.example.fitnessappcs446team14.ui.pages.feed.userActions.FeedEvent
 import com.example.fitnessappcs446team14.ui.pages.feed.userActions.FeedUIState
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -19,7 +24,6 @@ class FeedViewModel @Inject constructor(
     private val range = 50
 
     private var startIndex = 0
-    private var endIndex = range
 
     private val _uiState = MutableStateFlow(FeedUIState())
     val uiState: StateFlow<FeedUIState> = _uiState
@@ -31,7 +35,7 @@ class FeedViewModel @Inject constructor(
     fun onFeedEvent(feedEvent: FeedEvent) {
         when(feedEvent) {
             is FeedEvent.GetAdditionalWorkouts -> {
-                endIndex += range
+                startIndex += range
                 getFeed()
             }
         }
@@ -39,11 +43,11 @@ class FeedViewModel @Inject constructor(
 
     private fun getFeed() {
         viewModelScope.launch {
-            val response = feedUseCases.getFeed(startIndex, endIndex)
+            val response = feedUseCases.getFeed(startIndex, startIndex + range)
             if (response.data != null) {
                 _uiState.update {
                     it.copy(
-                        workouts = response.data
+                        workouts = it.workouts + response.data
                     )
                 }
             }
