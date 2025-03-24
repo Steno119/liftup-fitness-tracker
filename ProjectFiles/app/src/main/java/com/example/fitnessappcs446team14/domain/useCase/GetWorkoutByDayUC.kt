@@ -32,7 +32,7 @@ class GetWorkoutByDayUC @Inject constructor(
                 val workouts = result.data.workoutWrappers.map{wrapper -> wrapper.toWorkoutItem()}
                 // filter out only workouts that match the day
                 val filtered = workouts.filter{workout -> workout.day == day}
-                Resource.Success(filtered.sorted())
+                Resource.Success(filtered)
             } else Resource.Error(FAILED)
         } else {
             Log.e(TAG, UNEXPECTED_ERROR)

@@ -26,7 +26,7 @@ class GetWorkoutByMonthUC @Inject constructor(
             if (result.data.success) {
                 // replace each workoutWrapper item with an actual WorkoutItem
                 val out = result.data.workoutWrappers.map{wrapper -> wrapper.toWorkoutItem()}
-                Resource.Success(out.sorted())
+                Resource.Success(out)
             } else Resource.Error(FAILED)
         } else {
             Log.e(TAG, UNEXPECTED_ERROR)
