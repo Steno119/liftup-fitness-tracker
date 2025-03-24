@@ -8,4 +8,5 @@ sealed interface AddWorkoutEvent {
     data class UpdateStartTime(val startTime: String): AddWorkoutEvent
     data class UpdateEndTime(val endTime: String): AddWorkoutEvent
     data class UpdateWorkoutName(val workoutName: String): AddWorkoutEvent
+    data object DismissSnackbar: AddWorkoutEvent
 }

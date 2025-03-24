@@ -1,6 +1,7 @@
 package com.example.fitnessappcs446team14.domain.useCase
 
 import android.util.Log
+import com.example.fitnessappcs446team14.common.Constants
 import com.example.fitnessappcs446team14.common.Resource
 import com.example.fitnessappcs446team14.types.WorkoutItem
 import com.example.fitnessappcs446team14.domain.repository.WorkoutRepository
@@ -10,8 +11,8 @@ class AddWorkoutUC @Inject constructor(
     private val addWorkoutRepository: WorkoutRepository
 ) {
     companion object {
-        const val UNEXPECTED_ERROR = "An unexpected error has occurred."
-        const val FAILED = "We were unable to add your workout."
+        const val UNEXPECTED_ERROR = Constants.NETWORK_ERROR
+        const val FAILED = "Failed to create workout"
         const val TAG = "AddWorkoutUC"
     }
 

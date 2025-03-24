@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.fitnessappcs446team14.common.Constants
 import com.example.fitnessappcs446team14.domain.useCase.WorkoutUseCases
+import com.example.fitnessappcs446team14.types.SnackbarState
+import com.example.fitnessappcs446team14.types.SnackbarType
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -21,8 +23,27 @@ class AddWorkoutViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(AddWorkoutUIState())
     val uiState: StateFlow<AddWorkoutUIState> = _uiState
 
+    private fun showSnackbar(type: SnackbarType, message: String) {
+        _uiState.update {
+            it.copy(
+                snackbarState = SnackbarState(
+                    showMessage = true,
+                    type = type,
+                    message = message,
+                )
+            )
+        }
+    }
+
     fun onAddWorkoutEvent(addWorkoutEvent: AddWorkoutEvent) {
         when(addWorkoutEvent) {
+            is AddWorkoutEvent.DismissSnackbar -> {
+                _uiState.update {
+                    it.copy(
+                        snackbarState = SnackbarState()
+                    )
+                }
+            }
             is AddWorkoutEvent.AddWorkout -> {
                 viewModelScope.launch {
                     val response = workoutUseCases.addWorkout(
@@ -31,9 +52,14 @@ class AddWorkoutViewModel @Inject constructor(
                     )
 
                     if (response.data == null) {
-                        // TODO: Handle error response
+                        showSnackbar(
+                            type = SnackbarType.ERROR,
+                            message = response.message?: "Failed to create workout",
+                        )
                         return@launch
                     }
+
+                    // Note: can't show success Snackbar here because we navigate away from the page
                     addWorkoutEvent.moveToDetails(response.data)
                 }
             }
