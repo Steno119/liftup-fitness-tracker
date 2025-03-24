@@ -3,9 +3,14 @@ package com.example.fitnessappcs446team14.ui.pages.details
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Done
@@ -15,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -122,7 +128,11 @@ fun DetailsScreen(
                                         // Need to set first 7 characters of the date string to be the year/month
                                         // YearMonth is in the format "yyyy/MM", so we need to format the date to match
                                         // Then turn the last two chars into the day
-                                        currentWorkout.copy(yearMonth = dateFormat.format(selectedDate.time), day = dayOfMonth)
+                                        currentWorkout.copy(
+                                            yearMonth = dateFormat.format(
+                                                selectedDate.time
+                                            ), day = dayOfMonth
+                                        )
 
                                     )
                                 )
@@ -139,7 +149,10 @@ fun DetailsScreen(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
                     Column {
                         Text("Start Time", style = MaterialTheme.typography.labelMedium)
                         Button(
@@ -153,7 +166,11 @@ fun DetailsScreen(
                                         }
                                         onEvent(
                                             DetailsEvent.EditWorkout(
-                                                currentWorkout.copy(startTime = timeFormat.format(selectedTime.time))
+                                                currentWorkout.copy(
+                                                    startTime = timeFormat.format(
+                                                        selectedTime.time
+                                                    )
+                                                )
                                             )
                                         )
                                     },
@@ -181,7 +198,11 @@ fun DetailsScreen(
                                         }
                                         onEvent(
                                             DetailsEvent.EditWorkout(
-                                                currentWorkout.copy(endTime = timeFormat.format(selectedTime.time))
+                                                currentWorkout.copy(
+                                                    endTime = timeFormat.format(
+                                                        selectedTime.time
+                                                    )
+                                                )
                                             )
                                         )
                                     },
@@ -203,11 +224,23 @@ fun DetailsScreen(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Box(modifier = Modifier.fillMaxSize()) {
-                    // LazyColumn will take up all available space except for the Add Exercise button
+                    // Scroll state for the LazyColumn
+                    val scrollState = rememberLazyListState()
+                    val isAtBottom = remember {
+                        derivedStateOf {
+                            scrollState.layoutInfo.visibleItemsInfo.lastOrNull()?.index == scrollState.layoutInfo.totalItemsCount - 1
+                        }
+                    }
+
+                    // Track when the chevron is clicked
+                    var scrollToBottom by remember { mutableStateOf(false) }
+
+                    // LazyColumn that holds the workout exercises
                     LazyColumn(
                         modifier = Modifier
                             .fillMaxSize()
-                            .padding(bottom = 72.dp) // Add padding to the bottom to avoid scrolling under the button
+                            .padding(bottom = 64.dp), // Avoid scrolling under the Add Exercise button
+                        state = scrollState // Attach the scroll state to the LazyColumn
                     ) {
                         items(currentWorkout.exercises.size) { index ->
                             val exercise = currentWorkout.exercises[index]
@@ -216,6 +249,33 @@ fun DetailsScreen(
 
                             // Use the new ExerciseBox composable
                             ExerciseBox(index, exercise, currentWorkout, onEvent)
+                        }
+                    }
+
+                    // Show the down chevron if not at the bottom
+                    if (!isAtBottom.value) {
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .padding(bottom = 64.dp)
+                                .size(40.dp) // Adjust the size of the circle
+                                .background(
+                                    Color.Gray,
+                                    shape = CircleShape
+                                ) // Circular gray background
+                                .clickable {
+                                    // Trigger the scroll action by updating the state
+                                    scrollToBottom = true
+                                }
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.ArrowDownward,
+                                contentDescription = "Scroll Down",
+                                modifier = Modifier
+                                    .align(Alignment.Center)
+                                    .size(24.dp), // Adjust the size of the chevron icon
+                                tint = Color.White // Optional: set the chevron icon color to white
+                            )
                         }
                     }
 
@@ -231,9 +291,17 @@ fun DetailsScreen(
                         },
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
-                            .padding(16.dp) // Add padding for spacing
+                            .padding(bottom = 8.dp) // Ensure the Add Exercise button isn't hidden behind the chevron
                     ) {
                         Text("Add Exercise")
+                    }
+
+                    // LaunchedEffect that responds to the scrollToBottom state change
+                    LaunchedEffect(scrollToBottom) {
+                        if (scrollToBottom) {
+                            scrollState.animateScrollToItem(scrollState.layoutInfo.totalItemsCount - 1)
+                            scrollToBottom = false // Reset the state after the scroll action
+                        }
                     }
                 }
             }
@@ -320,9 +388,13 @@ fun ExerciseBox(
                         onEvent(DetailsEvent.EditWorkout(currentWorkout.copy(exercises = updatedExercises)))
                     },
                     label = { Text("Value") },
-                    modifier = Modifier.weight(1f).height(fieldHeight), // Match height
-                    singleLine = true
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .heightIn(min = fieldHeight), // Optional: Ensure minimum height
+                    singleLine = false // Remove singleLine to allow multi-line input if needed
                 )
+
 
                 Spacer(modifier = Modifier.width(8.dp))
 
