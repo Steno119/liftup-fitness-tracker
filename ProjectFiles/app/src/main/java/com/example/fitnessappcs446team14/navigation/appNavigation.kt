@@ -11,6 +11,7 @@ import com.example.fitnessappcs446team14.domain.viewModel.AddFriendsViewModel
 import com.example.fitnessappcs446team14.domain.viewModel.AddWorkoutViewModel
 import com.example.fitnessappcs446team14.domain.viewModel.CalendarViewModel
 import com.example.fitnessappcs446team14.domain.viewModel.DetailsViewModel
+import com.example.fitnessappcs446team14.domain.viewModel.HomeViewModel
 import com.example.fitnessappcs446team14.domain.viewModel.KpiViewModel
 import com.example.fitnessappcs446team14.ui.pages.home.HomeScreen
 import com.example.fitnessappcs446team14.ui.pages.login.LoginScreen
@@ -58,7 +59,15 @@ fun AppNavigation() {
                 onRegisterEvent = registerViewModel::onRegisterEvent
             )
         }
-        composable(Screen.Home.route) { HomeScreen(navController = navController) }
+        composable(Screen.Home.route) {
+            val homeViewModel: HomeViewModel = hiltViewModel()
+            val homeUiState by homeViewModel.uiState.collectAsState()
+            HomeScreen(
+                navController = navController,
+                uiState = homeUiState,
+                onEvent = homeViewModel::onHomeEvent
+            )
+        }
         composable(Screen.Profile.route) {
             val profileViewModel: ProfileViewModel = hiltViewModel()
             val profileUiState by profileViewModel.uiState.collectAsState()
