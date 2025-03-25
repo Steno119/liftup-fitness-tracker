@@ -2,7 +2,7 @@ package com.example.fitnessappcs446team14.domain.viewModel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.fitnessappcs446team14.domain.useCase.LoginRegisterUseCases
+import com.example.fitnessappcs446team14.domain.useCase.AuthUseCases
 import com.example.fitnessappcs446team14.ui.pages.register.userActions.RegisterEvent
 import com.example.fitnessappcs446team14.ui.pages.register.userActions.RegisterUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -14,7 +14,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class RegisterViewModel @Inject constructor(
-    private val loginRegisterUseCases: LoginRegisterUseCases
+    private val authUseCases: AuthUseCases
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(RegisterUiState())
     val uiState: StateFlow<RegisterUiState> = _uiState
@@ -82,7 +82,7 @@ class RegisterViewModel @Inject constructor(
     private fun verifyRegister() {
         viewModelScope.launch {
             try {
-                val response = loginRegisterUseCases.loginRegister(
+                val response = authUseCases.loginRegister(
                     username = uiState.value.email,
                     password = uiState.value.password,
                     newUser = true

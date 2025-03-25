@@ -1,4 +1,4 @@
-package com.example.fitnessappcs446team14.domain.useCase
+package com.example.fitnessappcs446team14.domain.useCase.workoutUC
 
 import android.util.Log
 import com.example.fitnessappcs446team14.common.Constants
