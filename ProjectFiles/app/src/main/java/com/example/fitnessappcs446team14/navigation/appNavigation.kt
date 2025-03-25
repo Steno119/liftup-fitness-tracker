@@ -1,6 +1,7 @@
 package com.example.fitnessappcs446team14.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -19,6 +20,8 @@ import com.example.fitnessappcs446team14.domain.viewModel.ProfileViewModel
 import com.example.fitnessappcs446team14.ui.pages.register.RegisterScreen
 import com.example.fitnessappcs446team14.domain.viewModel.RegisterViewModel
 import com.example.fitnessappcs446team14.domain.viewModel.TodayViewModel
+import com.example.fitnessappcs446team14.domain.viewModel.TokenViewModel
+import com.example.fitnessappcs446team14.domain.viewModel.WelcomeViewModel
 import com.example.fitnessappcs446team14.domain.viewModel.ViewFriendsViewModel
 import com.example.fitnessappcs446team14.domain.viewModel.ViewOthersWorkoutViewModel
 import com.example.fitnessappcs446team14.domain.viewModel.ViewProfileViewModel
@@ -36,10 +39,28 @@ import com.example.fitnessappcs446team14.ui.pages.viewProfile.ViewProfileScreen
 import com.example.fitnessappcs446team14.ui.pages.welcome.WelcomeScreen
 
 @Composable
-fun AppNavigation() {
+fun AppNavigation(
+    tokenViewModel: TokenViewModel
+) {
     val navController = rememberNavController()
-    NavHost(navController = navController, startDestination = Screen.Home.route) {
-        composable(Screen.Welcome.route) { WelcomeScreen(navController = navController) }
+    val tokenValid by tokenViewModel.tokenValid.collectAsState()
+
+    LaunchedEffect(tokenValid) {
+        if (!tokenValid) {
+            navController.navigate(Screen.Welcome.route) {
+                popUpTo(Screen.Welcome.route) { inclusive = true }
+            }
+        }
+    }
+    NavHost(navController = navController, startDestination = Screen.Welcome.route) {
+        composable(Screen.Welcome.route) {
+            val welcomeViewModel: WelcomeViewModel = hiltViewModel()
+            val welcomeUiState by welcomeViewModel.uiState.collectAsState()
+            WelcomeScreen(
+                uiState = welcomeUiState,
+                navController = navController
+            )
+        }
         composable(Screen.Login.route) {
             val loginViewModel: LoginViewModel = hiltViewModel()
             val loginUiState by loginViewModel.uiState.collectAsState()
@@ -69,12 +90,12 @@ fun AppNavigation() {
             )
         }
         composable(Screen.Calendar.route) {
-            val CalendarViewModel: CalendarViewModel = hiltViewModel()
-            val calendarUiState by CalendarViewModel.uiState.collectAsState()
+            val calendarViewModel: CalendarViewModel = hiltViewModel()
+            val calendarUiState by calendarViewModel.uiState.collectAsState()
             CalendarScreen(
                 uiState = calendarUiState,
                 navController = navController,
-                onCalendarEvent = CalendarViewModel::onCalendarEvent
+                onCalendarEvent = calendarViewModel::onCalendarEvent
             )
         }
         composable(Screen.AddWorkout.route) {

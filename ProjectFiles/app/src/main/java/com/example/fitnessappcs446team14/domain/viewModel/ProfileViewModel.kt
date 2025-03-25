@@ -1,7 +1,7 @@
 package com.example.fitnessappcs446team14.domain.viewModel
 
 import androidx.lifecycle.ViewModel
-import com.example.fitnessappcs446team14.ui.pages.profile.ProfileScreen
+import com.example.fitnessappcs446team14.common.TokenManager
 import com.example.fitnessappcs446team14.ui.pages.profile.userActions.ProfileEvent
 import com.example.fitnessappcs446team14.ui.pages.profile.userActions.ProfileUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -11,7 +11,9 @@ import kotlinx.coroutines.flow.update
 import javax.inject.Inject
 
 @HiltViewModel
-class ProfileViewModel @Inject constructor(): ViewModel() {
+class ProfileViewModel @Inject constructor(
+    private val tokenManager: TokenManager
+): ViewModel() {
     private val _uiState = MutableStateFlow(ProfileUiState())
     val uiState: StateFlow<ProfileUiState> = _uiState
 
@@ -30,6 +32,7 @@ class ProfileViewModel @Inject constructor(): ViewModel() {
     }
 
     private fun onLogoutClicked() {
+        tokenManager.clearToken()
         _uiState.update {
             it.copy(
                 logout = true

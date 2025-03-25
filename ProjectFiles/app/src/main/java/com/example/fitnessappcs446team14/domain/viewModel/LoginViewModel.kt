@@ -2,7 +2,7 @@ package com.example.fitnessappcs446team14.domain.viewModel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.fitnessappcs446team14.domain.useCase.LoginRegisterUseCases
+import com.example.fitnessappcs446team14.domain.useCase.AuthUseCases
 import com.example.fitnessappcs446team14.ui.pages.login.userActions.LoginEvent
 import com.example.fitnessappcs446team14.ui.pages.login.userActions.LoginUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -14,7 +14,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class LoginViewModel @Inject constructor(
-    private val loginRegisterUseCases: LoginRegisterUseCases
+    private val authUseCases: AuthUseCases
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(LoginUiState())
@@ -53,17 +53,17 @@ class LoginViewModel @Inject constructor(
     private fun verifyLogin() {
         viewModelScope.launch {
             try {
-                val response = loginRegisterUseCases.loginRegister(
+                val response = authUseCases.loginRegister(
                     username = uiState.value.email,
                     password = uiState.value.password,
                     newUser = false
                 )
                 _uiState.value.password.clear()
-                if (response.data == true) {
+                if (response.data != null) {
                     _uiState.update {
                         it.copy(
                             loading = false,
-                            success = true,
+                            success = response.data,
                             errorMessage = ""
                         )
                     }
@@ -71,7 +71,7 @@ class LoginViewModel @Inject constructor(
                     _uiState.update {
                         it.copy(
                             loading = false,
-                            errorMessage = "Invalid credentials"
+                            errorMessage = "Invalid credentials: ${response.message}"
                         )
                     }
                 }

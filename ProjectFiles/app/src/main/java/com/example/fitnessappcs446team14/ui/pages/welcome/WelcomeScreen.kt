@@ -11,12 +11,21 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.navigation.NavHostController
+import com.example.fitnessappcs446team14.navigation.Screen
 import com.example.fitnessappcs446team14.ui.components.Logo
+import com.example.fitnessappcs446team14.ui.pages.welcome.userActions.WelcomeUIState
 
 @Composable
 fun WelcomeScreen(
+    uiState: WelcomeUIState,
     navController: NavHostController
 ) {
+    if (uiState.authenticated) {
+        navController.navigate(Screen.Home.route) {
+            popUpTo(Screen.Welcome.route) { inclusive = true }
+        }
+    }
+
     ConstraintLayout(
         modifier = Modifier
             .fillMaxSize()
@@ -64,7 +73,9 @@ fun WelcomeScreen(
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 fun DefaultPreview() {
+    val previewState = WelcomeUIState()
     WelcomeScreen(
+        uiState = previewState,
         navController = NavHostController(LocalContext.current)
     )
 }
