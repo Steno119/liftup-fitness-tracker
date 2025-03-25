@@ -2,8 +2,21 @@ from flask import Flask, jsonify, request
 from pymongo import MongoClient
 from bson.objectid import ObjectId
 from bson import json_util
+from datetime import datetime, timedelta
+from dotenv import load_dotenv
+from functools import wraps
+import jwt
+import os
+
+load_dotenv()
 
 app = Flask(__name__)
+SECRET_KEY = os.getenv("SECRET_KEY")
+if not SECRET_KEY:
+    raise ValueError(
+        "Missing SECRET_KEY! Please ensure SECRET_KEY is available as an environment variable"
+    )
+app.config['SECRET_KEY'] = SECRET_KEY
 
 MONGO_URI = "mongodb://localhost:27017"
 client = MongoClient(MONGO_URI)
@@ -16,40 +29,83 @@ workout_types_collection = db["workout_types"]
 requests_collection = db["requests"]
 friends_collection = db["friends"]
 
+def extract_username(func):
+    @wraps(func)
+    def decorated(*args, **kwargs):
+        # Format is assumed to be Authorization: Bearer TOKEN
+        auth_header = request.headers.get("Authorization", None)
+        if auth_header and auth_header.startswith("Bearer "):
+            token = auth_header.split(" ")[1]
+        else:
+            token = None
 
+        if not token:
+            return jsonify({"error": "Token is missing"})
+
+        try:
+            decoded_token = jwt.decode(token, app.config["SECRET_KEY"], algorithms=["HS256"])
+            username = decoded_token["user"]
+            request.username = username
+        except jwt.ExpiredSignatureError:
+            return jsonify({"error": "Token has expired", "expired": True}), 401
+        except jwt.InvalidTokenError:
+            return jsonify({"error": "Token is invalid"}), 401
+        except Exception as e:
+            return jsonify({"error": "An error occurred: {str(e)}"})
+
+        return func(*args, **kwargs)
+
+    return decorated
 
 @app.route("/login", methods= ["GET","POST"])
 def login():
     data = request.get_json()
-    
+
     username = data.get("username")
-    password = data.get("password") 
+    password = data["password"]["password"]
     if not isinstance(password, str):
         password = ''.join(password)
     user_account = user_collection.find_one({"username":username, "password":password})
-    return jsonify({"success": True if user_account else False})
+    if not user_account:
+        return jsonify({"token": None, "authenticated":False})
+
+    token = generateToken(username)
+    return jsonify({"token": token, "authenticated":True})
 
 @app.route("/register", methods= ["GET","POST"])
 def add_user():
     data = request.get_json()
-    
+
     username = data.get("username")
-    password = data.get("password")
+    password = data["password"]["password"]
     if not isinstance(password, str):
         password = ''.join(password)
     user_account = user_collection.find_one({"username":username})
     if user_account:
-        return jsonify({"success": False})
-    
-    user_account = user_collection.insert_one({"username":username, "password":password})
-    friend_doc = friends_collection.insert_one({"user":username, "friends":[]})
-    request_doc = requests_collection.insert_one({"user":username, "requests":[]})
+        return jsonify({"token": None, "authenticated":False})
 
+    token = generateToken(username)
+
+    user_account = user_collection.insert_one({"username":username, "password":password})
 
     user_kpi = user_kpis_collection.insert_one({"username":username, "kpi": {"kpiType1": "kpi1", "kpiType2": "kpi2","kpiType3": "kpi3","kpiType4": "kpi4"}})
 
-    return jsonify({"success": True if user_account and user_kpi else False})
+    return jsonify({"token": token if user_account and user_kpi else None, "authenticated":True})
 
+def generateToken(username):
+    expiration_time = datetime.utcnow() + timedelta(hours=10)
+    payload = {
+        "user": username,
+        "exp": expiration_time
+    }
+    token = jwt.encode(payload, app.config["SECRET_KEY"], algorithm = "HS256")
+    return token
+
+@app.route("/auth", methods=["GET"])
+@extract_username
+def auth():
+    username = request.username
+    return jsonify({"authenticated": True if username else False})
 
 @app.route("/test", methods=["GET"])
 def test():
@@ -57,12 +113,13 @@ def test():
 
 
 @app.route("/add_workout", methods=["GET","POST"])
+@extract_username
 def add_workout():
     data = request.get_json()
     workout_doc = workout_collection.insert_one(data)
-    username = data.get("user")
+    username = request.username
     user_workout_doc = user_workouts.find_one({"user":username})
-    
+
     if user_workout_doc:
         user_workouts.update_one({"user": username}, {"$push":{"workout_ids": workout_doc.inserted_id}})
     else:
@@ -71,6 +128,7 @@ def add_workout():
     return jsonify({"success": True, "_id": str(workout_doc.inserted_id)})
 
 @app.route("/get_user_workouts", methods=["GET","POST"])
+@extract_username
 def get_all_user_workouts():
     data = request.get_json()
     username = data.get("user")
@@ -104,7 +162,7 @@ def get_workout_by_id():
         print("no workout found")
         return jsonify({"success": False })
     workout_doc["_id"] = str(workout_doc["_id"])
-        
+
     return jsonify({"success": True, "workout": workout_doc})
 
 @app.route("/delete_workout_by_id", methods=["GET","POST"])
@@ -121,16 +179,17 @@ def delete_workout_by_id():
 
 
 @app.route("/get_workout_by_month", methods=["GET","POST"])
+@extract_username
 def get_workout_by_month():
     data = request.get_json()
-    user = data.get("user")
+    user = request.username
     year_month_str = data.get("yearMonth")
     query = workout_collection.find({"user": user, "yearMonth": year_month_str})
     workouts = []
     for doc in query:
         doc["_id"] = str(doc["_id"])
         workouts.append(doc)
-        
+ 
     sorted_workouts = sort_workout_list(workouts)
     return jsonify({"success": True, "workouts": sorted_workouts})
 
@@ -150,11 +209,11 @@ def update_workout_by_id():
     return jsonify({"success": True if update else False})
 
 @app.route("/get_user_kpis", methods=["GET","POST"])
+@extract_username
 def get_user_kpis():
-    data = request.get_json()
-    username = data.get("username")
-    user_kpi_doc = user_kpis_collection.find_one({"username":username}) 
-    
+    username = request.username
+    user_kpi_doc = user_kpis_collection.find_one({"username":username})
+
     if not user_kpi_doc:
         return jsonify({"success": False })
 
@@ -173,7 +232,7 @@ def add_workout_type():
     data = request.get_json()
     name = data.get("title")
     metrics = data.get("metrics")
-    
+
     types_doc = workout_types_collection.find_one({})
     _id = types_doc["_id"]
     exercises = types_doc["workout_types"]
@@ -208,6 +267,7 @@ def get_users():
 
 
 @app.route("/check_friend_status", methods=["GET","POST"])
+@extract_username
 def check_friend_status():
     data = request.get_json()
     from_user = data.get("from_user")
@@ -221,6 +281,7 @@ def check_friend_status():
 
 
 @app.route("/check_friend_status_list", methods=["GET","POST"])
+@extract_username
 def check_friend_status_list():
     data = request.get_json()
     from_user = data.get("from_user")
@@ -236,6 +297,7 @@ def check_friend_status_list():
     return jsonify({"status":status})
 
 @app.route("/send_request", methods=["GET","POST"])
+@extract_username
 def send_request():
     data = request.get_json()
     from_user = data.get("from_user")
@@ -253,6 +315,7 @@ def send_request():
 
 
 @app.route("/get_friend_requests", methods=["GET","POST"])
+@extract_username
 def get_friend_requests():
     data = request.get_json()
     user = data.get("user")
@@ -263,6 +326,7 @@ def get_friend_requests():
     return jsonify({"success": False})
 
 @app.route("/get_friends", methods=["GET","POST"])
+@extract_username
 def get_friends():
     data = request.get_json()
     user = data.get("user")
@@ -273,6 +337,7 @@ def get_friends():
 
 
 @app.route("/accept_request", methods=["GET","POST"])
+@extract_username
 def accept_request():
     data = request.get_json()
     from_user = data.get("from_user")
@@ -295,6 +360,7 @@ def accept_request():
     return jsonify({"success": False})
 
 @app.route("/decline_request", methods=["GET","POST"])
+@extract_username
 def decline_request():
     data = request.get_json()
     from_user = data.get("from_user")
@@ -309,6 +375,7 @@ def decline_request():
     return jsonify({"success": False})
 
 @app.route("/remove_request", methods=["GET","POST"])
+@extract_username
 def remove_request():
     data = request.get_json()
     from_user = data.get("from_user")
@@ -323,7 +390,9 @@ def remove_request():
     return jsonify({"success": False})
 
 @app.route("/get_feed", methods=["GET","POST"])
+@extract_username
 def get_feed():
+    username = request.username
     data = request.get_json()
     user = data.get("user")
     start_idx = data.get("startIdx")
@@ -377,11 +446,11 @@ def tabulate_kpis(user):
             print("issue with keys")
             continue
     kpis["workouts_by_month"] = workouts_by_month
-    
+
     if len(all_exercises) > 0:
         most_common = max(set(all_exercises), key=all_exercises.count)
         kpis["most_common"] = most_common
-    
+
     update = user_kpis_collection.update_one({"username": user}, {"$set": {"kpis":kpis}})
 
     return True
