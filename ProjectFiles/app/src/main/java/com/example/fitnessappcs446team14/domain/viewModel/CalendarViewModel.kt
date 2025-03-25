@@ -15,6 +15,10 @@ import com.example.fitnessappcs446team14.domain.useCase.WorkoutUseCases
 import com.example.fitnessappcs446team14.types.SnackbarState
 import com.example.fitnessappcs446team14.types.SnackbarType
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @HiltViewModel
 class CalendarViewModel @Inject constructor(
@@ -186,13 +190,41 @@ class CalendarViewModel @Inject constructor(
                     )
                 }
             }
-            is CalendarEvent.ShowEditEventDialog -> {
-                _uiState.update {
-                    it.copy(
-                        showEditEventDialog = calendarEvent.show,
-                        selectedEvent = calendarEvent.selectedEvent
+            is CalendarEvent.CopyWorkoutDate -> {
+                // Instead of using a different use case, we can just call the addWorkout use case
+                // But we want to copy the workout to a different date (being today) using LocalDate.now()
+                // We need to set the day to be today's day and the yearMonth to be the current yearMonth ("yyyy/MM")
+                val newWorkout = calendarEvent.workout.copy(
+                    yearMonth = SimpleDateFormat("yyyy/MM", Locale.US).format(Date()),
+                    day = SimpleDateFormat("dd", Locale.US).format(Date()).toInt(),
+                    // Set the start time to be the current time (hh:mm AM/PM)
+                    startTime = SimpleDateFormat("hh:mm a", Locale.US).format(Date().time),
+                    // Set the end time to be the current time + 1 hour (hh:mm AM/PM)
+                    endTime = SimpleDateFormat("hh:mm a", Locale.US).format(Date().time + 3600000)
+                )
+
+                // Call the addWorkout use case with the new workout
+                // Then navigate to the new workout
+                viewModelScope.launch {
+                    val addWorkoutResponse = workoutUseCases.addWorkout(
+                        user = Constants.TEST_USERNAME, // TODO: update this user
+                        workout = newWorkout
                     )
+                    if (addWorkoutResponse.data == null) {
+                        showSnackbar(
+                            type = SnackbarType.ERROR,
+                            message = addWorkoutResponse.message?: "Failed to create workout",
+                        )
+                        return@launch
+                    }
+                    showSnackbar(
+                        type = SnackbarType.SUCCESS,
+                        message = "Workout successfully created",
+                    )
+
+                    calendarEvent.moveToPage(addWorkoutResponse.data)
                 }
+
             }
             is CalendarEvent.ShowWorkoutList -> {
                 _uiState.update {

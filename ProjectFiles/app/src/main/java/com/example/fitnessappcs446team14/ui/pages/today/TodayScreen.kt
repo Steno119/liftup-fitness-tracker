@@ -85,7 +85,7 @@ fun TodayScreen(
         // The Scaffold will pass padding values to avoid content overlap
         val scrollState = rememberLazyListState()
         val isAtBottom = remember { derivedStateOf {
-            scrollState.layoutInfo.visibleItemsInfo.lastOrNull()?.index == scrollState.layoutInfo.totalItemsCount - 1
+            scrollState.layoutInfo.visibleItemsInfo.lastOrNull()?.index == scrollState.layoutInfo.totalItemsCount - 1 || scrollState.layoutInfo.totalItemsCount <= 0
         } }
 
         // Track when the chevron is clicked

@@ -82,20 +82,26 @@ fun ViewProfileScreen(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // Add Friend / Remove Friend Button
+            var showDialog by remember { mutableStateOf(false) }
+
             Button(
                 onClick = {
-                    when {
-                        uiState.isFriend -> onEvent(ViewProfileEvent.RemoveFriend(uid))   // Remove Friend
-                        uiState.isRequested -> onEvent(ViewProfileEvent.RemoveRequest(uid)) // Cancel Request
-                        else -> onEvent(ViewProfileEvent.AddFriend(uid))  // Send Friend Request
+                    if (uiState.isFriend) {
+                        showDialog = true // Show confirmation dialog
+                    } else {
+                        onEvent(
+                            when {
+                                uiState.isRequested -> ViewProfileEvent.RemoveRequest(uid)
+                                else -> ViewProfileEvent.AddFriend(uid)
+                            }
+                        )
                     }
                 },
                 colors = ButtonDefaults.buttonColors(
                     containerColor = when {
-                        uiState.isFriend -> Color.Red         // Remove Friend → Red
-                        uiState.isRequested -> Color.Gray     // Cancel Request → Gray
-                        else -> MaterialTheme.colorScheme.primary  // Add Friend → Theme Primary Color
+                        uiState.isFriend -> Color.Red
+                        uiState.isRequested -> Color.Gray
+                        else -> MaterialTheme.colorScheme.primary
                     }
                 )
             ) {
@@ -105,9 +111,34 @@ fun ViewProfileScreen(
                         uiState.isRequested -> "Cancel Request"
                         else -> "Add Friend"
                     },
-                    color = Color.White  // Ensures readability on colored backgrounds
+                    color = Color.White
                 )
             }
+
+            // Confirmation Dialog
+            if (showDialog) {
+                AlertDialog(
+                    onDismissRequest = { showDialog = false },
+                    title = { Text("Remove Friend") },
+                    text = { Text("Do you really want to remove this friend?") },
+                    confirmButton = {
+                        Button(
+                            onClick = {
+                                onEvent(ViewProfileEvent.RemoveFriend(uid))
+                                showDialog = false
+                            }
+                        ) {
+                            Text("Yes")
+                        }
+                    },
+                    dismissButton = {
+                        Button(onClick = { showDialog = false }) {
+                            Text("Cancel")
+                        }
+                    }
+                )
+            }
+
 
             Spacer(modifier = Modifier.height(16.dp))
 
