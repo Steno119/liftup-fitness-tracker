@@ -7,12 +7,16 @@ import com.example.fitnessappcs446team14.common.TokenManager
 import com.example.fitnessappcs446team14.data.remote.service.AuthApi
 import com.example.fitnessappcs446team14.data.remote.service.WorkoutApi
 import com.example.fitnessappcs446team14.data.repository.AuthRepositoryImpl
+import com.example.fitnessappcs446team14.data.repository.FeedRepositoryImpl
 import com.example.fitnessappcs446team14.data.repository.WorkoutRepositoryImpl
 import com.example.fitnessappcs446team14.domain.repository.AuthRepository
+import com.example.fitnessappcs446team14.domain.repository.FeedRepository
 import com.example.fitnessappcs446team14.domain.repository.WorkoutRepository
 import com.example.fitnessappcs446team14.domain.useCase.AuthUC.AuthUC
 import com.example.fitnessappcs446team14.domain.useCase.workoutUC.AddWorkoutUC
 import com.example.fitnessappcs446team14.domain.useCase.workoutUC.DeleteWorkoutByIdUC
+import com.example.fitnessappcs446team14.domain.useCase.FeedUseCases
+import com.example.fitnessappcs446team14.domain.useCase.GetFeedUC
 import com.example.fitnessappcs446team14.domain.useCase.workoutUC.GetWorkoutByDayUC
 import com.example.fitnessappcs446team14.domain.useCase.workoutUC.GetWorkoutByIdUC
 import com.example.fitnessappcs446team14.domain.useCase.workoutUC.GetWorkoutByMonthUC
@@ -85,6 +89,24 @@ object AppModule {
             getWorkoutByMonth = GetWorkoutByMonthUC(workoutRepository),
             getWorkoutByDay = GetWorkoutByDayUC(workoutRepository),
             deleteWorkoutByIdUC = DeleteWorkoutByIdUC(workoutRepository)
+        )
+    }
+
+    @Singleton
+    @Provides
+    fun provideFeedRepository(
+        feedApi: WorkoutApi
+    ): FeedRepository {
+        return FeedRepositoryImpl(feedApi)
+    }
+
+    @Singleton
+    @Provides
+    fun provideFeedUseCases(
+        feedRepository: FeedRepository
+    ): FeedUseCases {
+        return FeedUseCases(
+            getFeed = GetFeedUC(feedRepository)
         )
     }
 }

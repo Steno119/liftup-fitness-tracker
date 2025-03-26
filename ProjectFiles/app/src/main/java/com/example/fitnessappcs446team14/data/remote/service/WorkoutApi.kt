@@ -4,6 +4,8 @@ import com.example.fitnessappcs446team14.data.remote.api.addWorkout.AddWorkoutRe
 import com.example.fitnessappcs446team14.data.remote.api.addWorkout.AddWorkoutResponse
 import com.example.fitnessappcs446team14.data.remote.api.deleteWorkoutById.DeleteWorkoutByIdRequest
 import com.example.fitnessappcs446team14.data.remote.api.deleteWorkoutById.DeleteWorkoutByIdResponse
+import com.example.fitnessappcs446team14.data.remote.api.feed.FeedRequest
+import com.example.fitnessappcs446team14.data.remote.api.feed.FeedResponse
 import com.example.fitnessappcs446team14.data.remote.api.getWorkoutById.GetWorkoutByIdRequest
 import com.example.fitnessappcs446team14.data.remote.api.getWorkoutById.GetWorkoutByIdResponse
 import com.example.fitnessappcs446team14.data.remote.api.getWorkoutByMonth.GetWorkoutByMonthRequest
@@ -36,4 +38,8 @@ interface WorkoutApi {
     @Headers("Content-Type: application/json")
     @POST("delete_workout_by_id")
     suspend fun deleteWorkoutById(@Body userData: DeleteWorkoutByIdRequest): Response<DeleteWorkoutByIdResponse>
+
+    @Headers("Content-Type: application/json")
+    @POST("get_feed")
+    suspend fun getFeed(@Body userData: FeedRequest): Response<FeedResponse>
 }

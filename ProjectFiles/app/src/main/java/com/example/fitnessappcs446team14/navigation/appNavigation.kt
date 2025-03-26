@@ -13,6 +13,7 @@ import com.example.fitnessappcs446team14.domain.viewModel.AddWorkoutViewModel
 import com.example.fitnessappcs446team14.domain.viewModel.CalendarViewModel
 import com.example.fitnessappcs446team14.domain.viewModel.DetailsViewModel
 import com.example.fitnessappcs446team14.domain.viewModel.HomeViewModel
+import com.example.fitnessappcs446team14.domain.viewModel.FeedViewModel
 import com.example.fitnessappcs446team14.domain.viewModel.KpiViewModel
 import com.example.fitnessappcs446team14.ui.pages.home.HomeScreen
 import com.example.fitnessappcs446team14.ui.pages.login.LoginScreen
@@ -30,6 +31,7 @@ import com.example.fitnessappcs446team14.ui.pages.addFriends.AddFriendsScreen
 import com.example.fitnessappcs446team14.ui.pages.addWorkout.AddWorkoutScreen
 import com.example.fitnessappcs446team14.ui.pages.calendar.CalendarScreen
 import com.example.fitnessappcs446team14.ui.pages.details.DetailsScreen
+import com.example.fitnessappcs446team14.ui.pages.feed.FeedScreen
 import com.example.fitnessappcs446team14.ui.pages.kpis.KpiScreen
 import com.example.fitnessappcs446team14.ui.pages.profile.ProfileScreen
 import com.example.fitnessappcs446team14.ui.pages.today.TodayScreen
@@ -143,6 +145,15 @@ fun AppNavigation(
                 navController = navController,
                 onEvent = kpiViewModel::onKpiEvent,
                 uiState = kpiUiState
+            )
+        }
+        composable(Screen.Feed.route) {
+            val feedViewModel: FeedViewModel = hiltViewModel()
+            val feedUiState by feedViewModel.uiState.collectAsState()
+            FeedScreen(
+                uiState = feedUiState,
+                navController = navController,
+                onFeedEvent = feedViewModel::onFeedEvent
             )
         }
         composable(Screen.Friends.route) {

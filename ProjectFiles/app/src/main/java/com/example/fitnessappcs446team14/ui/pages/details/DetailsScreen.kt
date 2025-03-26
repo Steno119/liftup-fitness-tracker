@@ -3,6 +3,7 @@ package com.example.fitnessappcs446team14.ui.pages.details
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -89,13 +90,35 @@ fun DetailsScreen(
                     }) {
                         Icon(Icons.Filled.Done, contentDescription = "Save")
                     }
-                    IconButton(onClick = {
-                        workout?.let { onEvent(DetailsEvent.DeleteWorkout(it.id)) }
-                        // TODO: let the viewModel handle the navigation here
-                        // Since we don't want to leave the page if deleting fails somehow
-                        navController.popBackStack()
-                    }) {
+                    var showDeleteDialog by remember { mutableStateOf(false) }
+
+                    IconButton(onClick = { showDeleteDialog = true }) {
                         Icon(Icons.Filled.Delete, contentDescription = "Delete")
+                    }
+
+                    // Confirmation Dialog
+                    if (showDeleteDialog) {
+                        AlertDialog(
+                            onDismissRequest = { showDeleteDialog = false },
+                            title = { Text("Delete Workout") },
+                            text = { Text("Are you sure you want to delete this workout? This action cannot be undone.") },
+                            confirmButton = {
+                                Button(
+                                    onClick = {
+                                        workout?.let { onEvent(DetailsEvent.DeleteWorkout(it.id)) }
+                                        showDeleteDialog = false
+                                        navController.popBackStack() // Navigate back after deletion
+                                    }
+                                ) {
+                                    Text("Delete")
+                                }
+                            },
+                            dismissButton = {
+                                Button(onClick = { showDeleteDialog = false }) {
+                                    Text("Cancel")
+                                }
+                            }
+                        )
                     }
                 }
             )
@@ -228,7 +251,7 @@ fun DetailsScreen(
                     val scrollState = rememberLazyListState()
                     val isAtBottom = remember {
                         derivedStateOf {
-                            scrollState.layoutInfo.visibleItemsInfo.lastOrNull()?.index == scrollState.layoutInfo.totalItemsCount - 1
+                            scrollState.layoutInfo.visibleItemsInfo.lastOrNull()?.index == scrollState.layoutInfo.totalItemsCount - 1 || scrollState.layoutInfo.totalItemsCount <= 0
                         }
                     }
 
@@ -317,22 +340,47 @@ fun ExerciseBox(
     currentWorkout: WorkoutItem,
     onEvent: (DetailsEvent) -> Unit
 ) {
+    var showDeleteDialog by remember { mutableStateOf(false) }
+
     Column(modifier = Modifier.fillMaxWidth()) {
-        // Exercise Name Input
-        OutlinedTextField(
-            value = exercise.name,
-            onValueChange = {
-                val updatedExercises = currentWorkout.exercises.toMutableList()
-                updatedExercises[index] = exercise.copy(name = it)
-                onEvent(DetailsEvent.EditWorkout(currentWorkout.copy(exercises = updatedExercises)))
-            },
-            label = { Text("Exercise Name") },
-            modifier = Modifier.fillMaxWidth()
-        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            OutlinedTextField(
+                value = exercise.name,
+                onValueChange = {
+                    val updatedExercises = currentWorkout.exercises.toMutableList()
+                    updatedExercises[index] = exercise.copy(name = it)
+                    onEvent(DetailsEvent.EditWorkout(currentWorkout.copy(exercises = updatedExercises)))
+                },
+                label = { Text("Exercise Name") },
+                modifier = Modifier.weight(1f)
+            )
+
+            Spacer(modifier = Modifier.width(8.dp))
+
+            IconButton(
+                onClick = {
+                    showDeleteDialog = true
+                }
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Delete,
+                    contentDescription = "Delete Exercise",
+                    tint = Color.Red,
+                    modifier = Modifier
+                        .border(3.dp, Color.Red, CircleShape)
+                        .padding(4.dp)
+                )
+            }
+        }
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        // Metrics List
         exercise.kpis.forEachIndexed { metricIndex, metric ->
             Row(
                 modifier = Modifier
@@ -341,9 +389,7 @@ fun ExerciseBox(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                val fieldHeight = 56.dp // Set the height for all components
-
-                // KPI Type Dropdown
+                val fieldHeight = 56.dp
                 var expandedType by remember { mutableStateOf(false) }
                 Box(modifier = Modifier.weight(1f)) {
                     OutlinedButton(
@@ -354,8 +400,8 @@ fun ExerciseBox(
                         Text(
                             metric.name.displayString,
                             textAlign = TextAlign.Center,
-                            fontSize = 18.sp, // Increase font size
-                            fontWeight = FontWeight.Bold // Optional for better emphasis
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold
                         )
                     }
                     DropdownMenu(expanded = expandedType, onDismissRequest = { expandedType = false }) {
@@ -377,7 +423,6 @@ fun ExerciseBox(
 
                 Spacer(modifier = Modifier.width(8.dp))
 
-                // Metric Value Input
                 OutlinedTextField(
                     value = metric.value,
                     onValueChange = {
@@ -388,17 +433,12 @@ fun ExerciseBox(
                         onEvent(DetailsEvent.EditWorkout(currentWorkout.copy(exercises = updatedExercises)))
                     },
                     label = { Text("Value") },
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                        .heightIn(min = fieldHeight), // Optional: Ensure minimum height
-                    singleLine = false // Remove singleLine to allow multi-line input if needed
+                    modifier = Modifier.weight(1f).fillMaxWidth().heightIn(min = fieldHeight),
+                    singleLine = false
                 )
-
 
                 Spacer(modifier = Modifier.width(8.dp))
 
-                // KPI Unit Dropdown
                 var expandedUnit by remember { mutableStateOf(false) }
                 Box(modifier = Modifier.weight(1f)) {
                     OutlinedButton(
@@ -409,8 +449,8 @@ fun ExerciseBox(
                         Text(
                             metric.unit.displayString,
                             textAlign = TextAlign.Center,
-                            fontSize = 18.sp, // Increase font size
-                            fontWeight = FontWeight.Bold // Optional for better emphasis
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold
                         )
                     }
 
@@ -442,7 +482,7 @@ fun ExerciseBox(
                     val updatedMetrics = exercise.kpis + Metric(KpiType.NA, "", KpiUnit.NA)
                     updatedExercises[index] = exercise.copy(kpis = updatedMetrics)
                     onEvent(DetailsEvent.EditWorkout(currentWorkout.copy(exercises = updatedExercises)))
-                }, // Ensures button stays on the left
+                }
             ) {
                 Text("Add Metric")
             }
@@ -450,7 +490,33 @@ fun ExerciseBox(
 
         Spacer(modifier = Modifier.height(8.dp))
     }
+
+    // Confirmation Dialog for Deleting an Exercise
+    if (showDeleteDialog) {
+        AlertDialog(
+            onDismissRequest = { showDeleteDialog = false },
+            title = { Text("Confirm Deletion") },
+            text = { Text("Do you really want to delete this exercise?") },
+            confirmButton = {
+                Button(onClick = {
+                    val updatedExercises = currentWorkout.exercises.toMutableList()
+                    updatedExercises.removeAt(index)
+                    onEvent(DetailsEvent.EditWorkout(currentWorkout.copy(exercises = updatedExercises)))
+                    showDeleteDialog = false
+                }) {
+                    Text("Delete")
+                }
+            },
+            dismissButton = {
+                Button(onClick = { showDeleteDialog = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
 }
+
+
 
 
 

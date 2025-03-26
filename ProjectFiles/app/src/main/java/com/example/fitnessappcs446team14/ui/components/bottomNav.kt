@@ -6,6 +6,9 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.EditCalendar
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.outlined.ViewStream
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -30,6 +33,12 @@ fun BottomNavigationBar(navController: NavHostController) {
             onClick = { navController.navigate(Screen.Today.route) },
             icon = { Icon(Icons.Filled.EditCalendar, contentDescription = "Today") },
             label = { Text("Today") }
+        )
+        NavigationBarItem(
+            selected = false,
+            onClick = { navController.navigate(Screen.Feed.route) },
+            icon = { Icon(Icons.Outlined.ViewStream, contentDescription = "View Stream") },
+            label = { Text("Feed") }
         )
         // Add Workout icon
         NavigationBarItem(

@@ -18,7 +18,7 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object ApiModule {
-    private const val baseURL = "http://3.144.38.46:5000/"
+    private const val baseURL = "http://3.148.17.190:5000/"
     private const val connectionTimeout = 120L
 
     @Singleton
