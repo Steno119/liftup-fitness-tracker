@@ -85,7 +85,7 @@ fun LoginForm(
             onValueChange = {
                 onLoginEvent(LoginEvent.ChangeEmail(it))
             },
-            label = { Text("Email") },
+            label = { Text("Email or Username") },
         )
 
         PasswordTextField(
