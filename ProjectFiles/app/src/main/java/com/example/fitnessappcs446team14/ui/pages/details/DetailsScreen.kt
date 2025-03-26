@@ -2,6 +2,7 @@ package com.example.fitnessappcs446team14.ui.pages.details
 
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -20,6 +21,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -50,6 +52,7 @@ fun DetailsScreen(
     val timeFormat = SimpleDateFormat("hh:mm a", Locale.US)
     val calendar = Calendar.getInstance()
     val snackbarHostState = remember { SnackbarHostState() }
+    val clipboardManager = LocalClipboardManager.current
 
     var workout = uiState.currentWorkout
 
@@ -124,6 +127,15 @@ fun DetailsScreen(
             )
 
             workout?.let { currentWorkout ->
+                Text(
+                    text = "Workout ID: $workoutId",
+                    modifier = Modifier
+                        .clickable {
+                            clipboardManager.setText(androidx.compose.ui.text.AnnotatedString(workoutId))
+                            Toast.makeText(context, "Copied to clipboard!", Toast.LENGTH_SHORT).show()
+                        }
+                        .padding(8.dp)
+                )
                 OutlinedTextField(
                     value = currentWorkout.workoutName,
                     onValueChange = {

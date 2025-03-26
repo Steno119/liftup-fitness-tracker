@@ -34,19 +34,18 @@ fun BottomNavigationBar(navController: NavHostController) {
             icon = { Icon(Icons.Filled.EditCalendar, contentDescription = "Today") },
             label = { Text("Today") }
         )
-        NavigationBarItem(
-            selected = false,
-            onClick = { navController.navigate(Screen.Feed.route) },
-            icon = { Icon(Icons.Outlined.ViewStream, contentDescription = "View Stream") },
-            label = { Text("Feed") }
-        )
         // Add Workout icon
         NavigationBarItem(
             selected = false,
             onClick = { navController.navigate(Screen.AddWorkout.route) },
             icon = { Icon(Icons.Filled.Add, contentDescription = "Add Workout") },
-            // Make the label be centered text
             label = { Text("Add Workout", textAlign = TextAlign.Center) }
+        )
+        NavigationBarItem(
+            selected = false,
+            onClick = { navController.navigate(Screen.Feed.route) },
+            icon = { Icon(Icons.Outlined.ViewStream, contentDescription = "View Stream") },
+            label = { Text("Feed") }
         )
         // Calendar icon
         NavigationBarItem(
@@ -54,12 +53,6 @@ fun BottomNavigationBar(navController: NavHostController) {
             onClick = { navController.navigate(Screen.Calendar.route) },
             icon = { Icon(Icons.Filled.CalendarMonth, contentDescription = "Calendar") },
             label = { Text("Calendar") }
-        )
-        NavigationBarItem(
-            selected = false,
-            onClick = { navController.navigate(Screen.Profile.route) },
-            icon = { Icon(Icons.Filled.Person, contentDescription = "Profile") },
-            label = { Text("Profile") }
         )
     }
 }

@@ -5,4 +5,8 @@ interface HomeEvent {
     data object openSearchWorkout: HomeEvent
     data object closeSearchWorkout: HomeEvent
     data object DismissSnackbar: HomeEvent
+    data object getHasRequests: HomeEvent
+    data object getNextWorkout: HomeEvent
+    data object getKPIs: HomeEvent
+    data object create
 }

@@ -2,8 +2,11 @@ package com.example.fitnessappcs446team14.domain.viewModel
 
 import androidx.lifecycle.ViewModel
 import com.example.fitnessappcs446team14.domain.useCase.WorkoutUseCases
+import com.example.fitnessappcs446team14.navigation.Screen
+import com.example.fitnessappcs446team14.types.KpiItem
 import com.example.fitnessappcs446team14.types.SnackbarState
 import com.example.fitnessappcs446team14.types.SnackbarType
+import com.example.fitnessappcs446team14.types.WorkoutItem
 import com.example.fitnessappcs446team14.ui.pages.details.userActions.DetailsEvent
 import com.example.fitnessappcs446team14.ui.pages.details.userActions.DetailsUIState
 import com.example.fitnessappcs446team14.ui.pages.home.userActions.HomeEvent
@@ -87,6 +90,90 @@ class HomeViewModel @Inject constructor(
                     )
                 }
             }
+
+            is HomeEvent.getHasRequests -> {
+                // TODO: Implement this
+                // viewModelScope.launch {
+                //     val response = workoutUseCases.getWorkoutById(
+                //         id = detailsEvent.workoutId
+                //     )
+                //     if (response.data == null) {
+                //         showSnackbar(
+                //             type = SnackbarType.ERROR,
+                //             message = response.message?: "Failed to retrieve workout details"
+                //         )
+                //         return@launch
+                //     }
+                //     _uiState.value = DetailsUIState(
+                //         currentWorkout = response.data
+                //     )
+                // }
+                _uiState.update {
+                    it.copy(
+                        hasRequests = true
+                    )
+                }
+            }
+
+            is HomeEvent.getKPIs -> {
+                // TODO: Implement this
+                // viewModelScope.launch {
+                //     val response = workoutUseCases.getWorkoutById(
+                //         id = detailsEvent.workoutId
+                //     )
+                //     if (response.data == null) {
+                //         showSnackbar(
+                //             type = SnackbarType.ERROR,
+                //             message = response.message?: "Failed to retrieve workout details"
+                //         )
+                //         return@launch
+                //     }
+                //     _uiState.value = DetailsUIState(
+                //         KPIs = response.data
+                //     )
+                // }
+                _uiState.update {
+                    it.copy(
+                        KPIs = listOf(
+                            KpiItem("Workouts", "10", "In the Past 14 Days"),
+                            KpiItem("Calories Burned", "1000", "In the Past 14 Days"),
+                            KpiItem("Average Heart Rate", "100", "In the Past 14 Days"),
+                        )
+                    )
+                }
+            }
+
+            is HomeEvent.getNextWorkout -> {
+                // TODO: Implement this
+                // viewModelScope.launch {
+                //     val response = workoutUseCases.getWorkoutById(
+                //         id = detailsEvent.workoutId
+                //     )
+                //     if (response.data == null) {
+                //         showSnackbar(
+                //             type = SnackbarType.ERROR,
+                //             message = response.message?: "Failed to retrieve workout details"
+                //         )
+                //         return@launch
+                //     }
+                //     _uiState.value = DetailsUIState(
+                //         nextWorkout = response.data
+                //     )
+                // }
+                _uiState.update {
+                    it.copy(
+                        nextWorkout = WorkoutItem(
+                            id = "0",
+                            yearMonth = "2025-03",
+                            day = 30,
+                            startTime = "9:00 AM",
+                            endTime = "10:00 AM",
+                            workoutName = "Legs",
+                            exercises = emptyList()
+                        )
+                    )
+                }
+            }
         }
     }
-    }
+}
