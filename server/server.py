@@ -407,11 +407,10 @@ def remove_request():
 def get_feed():
     username = request.username
     data = request.get_json()
-    user = data.get("user")
     start_idx = data.get("startIdx")
     end_idx = data.get("endIdx")
 
-    friend_doc = friends_collection.find_one({"user": user})
+    friend_doc = friends_collection.find_one({"user": username})
     workouts = []
     print(friend_doc["friends"])
     for friend in friend_doc["friends"]:
@@ -430,6 +429,36 @@ def get_feed():
 
     return jsonify({"workouts": workouts[start_idx:end_idx]})
 
+@app.route("/save_profile", methods=["POST"])
+@extract_username
+def save_profile():
+    username = request.username
+    data = request.get_json()
+    new_name = data.get("name")
+    new_email = data.get("email")
+    new_username = data.get("username")
+
+    orig_user_account = user_collection.find_one({"username": username})
+    if not orig_user_account:
+        return jsonify({"error": "User not found."})
+
+    user_account = user_collection.find_one({"username": new_username})
+    if user_account and user_account != orig_user_account:
+        return jsonify({"error": "Username already exists!"})
+
+    user_account = user_collection.find_one({"email": new_email})
+    if user_account and user_account != orig_user_account:
+        return jsonify({"error": "Email already registered to another user!"})
+
+    update_result = user_collection.update_one(
+        {"username": username},
+        {"$set": {"username": new_username, "email": new_email, "name": new_name}}
+    )
+
+    if update_result.matched_count > 0:
+        return jsonify({"success": True})
+    else:
+        return jsonify({"error": "User not updated successfully."})
 
 
 def tabulate_kpis(user):
@@ -513,4 +542,4 @@ def parse_workout_time(workout, key = "startTime"):
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    app.run(host="0.0.0.0", port=5001, debug=True)
