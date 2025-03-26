@@ -80,7 +80,9 @@ def login():
 
     user_account = user_collection.find_one({"username":username})
     if not user_account:
-        username = user_collection.find_one({"email":username})
+        user = user_collection.find_one({"email":username})
+        if user:
+            username = user.get("username")
 
     if not isinstance(password, str):
         password = ''.join(password)
