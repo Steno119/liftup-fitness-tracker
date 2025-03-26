@@ -11,13 +11,13 @@ import com.example.fitnessappcs446team14.data.remote.api.getWorkoutByMonth.GetWo
 import com.example.fitnessappcs446team14.data.remote.api.getWorkoutByMonth.GetWorkoutByMonthResponse
 import com.example.fitnessappcs446team14.data.remote.api.updateWorkoutById.UpdateWorkoutByIdRequest
 import com.example.fitnessappcs446team14.data.remote.api.updateWorkoutById.UpdateWorkoutByIdResponse
-import com.example.fitnessappcs446team14.data.remote.service.ApiService
+import com.example.fitnessappcs446team14.data.remote.service.WorkoutApi
 import com.example.fitnessappcs446team14.types.WorkoutItem
 import com.example.fitnessappcs446team14.domain.repository.WorkoutRepository
 import javax.inject.Inject
 
 class WorkoutRepositoryImpl @Inject constructor(
-    private val workoutApiService: ApiService,
+    private val workoutApi: WorkoutApi,
 ) : WorkoutRepository, ApiHandleRepository() {
 
     override suspend fun updateWorkoutById(
@@ -29,7 +29,7 @@ class WorkoutRepositoryImpl @Inject constructor(
             workout = workout
         )
         val apiPostReqFunc: ApiPostReqFunc<UpdateWorkoutByIdRequest, UpdateWorkoutByIdResponse> = { req ->
-            workoutApiService.updateWorkoutById(req)
+            workoutApi.updateWorkoutById(req)
         }
         return apiPostReq(apiPostReqFunc, updateWorkoutByIdRequest)
     }
@@ -40,7 +40,7 @@ class WorkoutRepositoryImpl @Inject constructor(
     ): Resource<AddWorkoutResponse> {
         val addWorkoutRequest = AddWorkoutRequest(user = username, yearMonth = workout.yearMonth, workout = workout)
         val apiPostReqFunc: ApiPostReqFunc<AddWorkoutRequest, AddWorkoutResponse> = { req ->
-            workoutApiService.addWorkout(req)
+            workoutApi.addWorkout(req)
         }
         return apiPostReq(apiPostReqFunc, addWorkoutRequest)
     }
@@ -51,7 +51,7 @@ class WorkoutRepositoryImpl @Inject constructor(
     ): Resource<GetWorkoutByMonthResponse> {
         val getWorkoutByMonthRequest = GetWorkoutByMonthRequest(user = user, yearMonth = yearMonth)
         val apiPostReqFunc: ApiPostReqFunc<GetWorkoutByMonthRequest, GetWorkoutByMonthResponse> = { req ->
-            workoutApiService.getWorkoutByMonth(req)
+            workoutApi.getWorkoutByMonth(req)
         }
         return apiPostReq(apiPostReqFunc, getWorkoutByMonthRequest)
     }
@@ -61,7 +61,7 @@ class WorkoutRepositoryImpl @Inject constructor(
     ): Resource<GetWorkoutByIdResponse> {
         val getWorkoutByIdRequest = GetWorkoutByIdRequest(id = id)
         val apiPostReqFunc: ApiPostReqFunc<GetWorkoutByIdRequest, GetWorkoutByIdResponse> = { req ->
-            workoutApiService.getWorkoutById(req)
+            workoutApi.getWorkoutById(req)
         }
         return apiPostReq(apiPostReqFunc, getWorkoutByIdRequest)
     }
@@ -71,7 +71,7 @@ class WorkoutRepositoryImpl @Inject constructor(
     ): Resource<DeleteWorkoutByIdResponse> {
         val deleteWorkoutByIdRequest = DeleteWorkoutByIdRequest(id = id)
         val apiPostReqFunc: ApiPostReqFunc<DeleteWorkoutByIdRequest, DeleteWorkoutByIdResponse> = { req ->
-            workoutApiService.deleteWorkoutById(req)
+            workoutApi.deleteWorkoutById(req)
         }
         return apiPostReq(apiPostReqFunc, deleteWorkoutByIdRequest)
     }

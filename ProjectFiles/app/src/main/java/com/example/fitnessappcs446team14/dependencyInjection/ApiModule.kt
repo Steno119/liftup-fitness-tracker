@@ -1,6 +1,10 @@
 package com.example.fitnessappcs446team14.dependencyInjection
 
-import com.example.fitnessappcs446team14.data.remote.service.ApiService
+import com.example.fitnessappcs446team14.common.TokenManager
+import com.example.fitnessappcs446team14.data.remote.interceptors.AuthInterceptor
+import com.example.fitnessappcs446team14.data.remote.interceptors.TokenResponseInterceptor
+import com.example.fitnessappcs446team14.data.remote.service.AuthApi
+import com.example.fitnessappcs446team14.data.remote.service.WorkoutApi
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -19,8 +23,25 @@ object ApiModule {
 
     @Singleton
     @Provides
-    fun provideOkHttpClient(): OkHttpClient {
+    fun provideAuthInterceptor(tokenManager: TokenManager): AuthInterceptor {
+        return AuthInterceptor(tokenManager)
+    }
+
+    @Singleton
+    @Provides
+    fun provideTokeResponseInterceptor(tokenManager: TokenManager): TokenResponseInterceptor {
+        return TokenResponseInterceptor(tokenManager)
+    }
+
+    @Singleton
+    @Provides
+    fun provideOkHttpClient(
+        authInterceptor: AuthInterceptor,
+        tokenResponseInterceptor: TokenResponseInterceptor
+    ): OkHttpClient {
         return OkHttpClient.Builder()
+            .addInterceptor(authInterceptor)
+            .addInterceptor(tokenResponseInterceptor)
             .connectTimeout(connectionTimeout, TimeUnit.SECONDS)
             .readTimeout(connectionTimeout, TimeUnit.SECONDS)
             .writeTimeout(connectionTimeout, TimeUnit.SECONDS)
@@ -29,12 +50,23 @@ object ApiModule {
 
     @Singleton
     @Provides
-    fun provideApi(okHttpClient: OkHttpClient): ApiService {
+    fun provideWorkoutApi(okHttpClient: OkHttpClient): WorkoutApi {
         return Retrofit.Builder()
             .baseUrl(baseURL)
             .addConverterFactory(GsonConverterFactory.create())
             .client(okHttpClient)
             .build()
-            .create(ApiService::class.java)
+            .create(WorkoutApi::class.java)
+    }
+
+    @Singleton
+    @Provides
+    fun provideAuthApi(okHttpClient: OkHttpClient): AuthApi {
+        return Retrofit.Builder()
+            .baseUrl(baseURL)
+            .addConverterFactory(GsonConverterFactory.create())
+            .client(okHttpClient)
+            .build()
+            .create(AuthApi::class.java)
     }
 }

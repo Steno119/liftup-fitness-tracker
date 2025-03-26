@@ -20,4 +20,10 @@ date,Nicholas,Stone,Justin,Dom,Ronaz,Franklin,task
 2025-03-04, 0, 12, 2, 0, 0, 0, Connect Front-end functionality to Back-end
 2025-03-11, 0.5, 0.5, 0, 0, 0.5, 0, Team meeting for Demo 3
 2025-03-12, 0, 1, 0, 0, 0, 0, Cleaning up some code
-2025-03-16, 12, 0, 0, 0, 0, 0, Created add friends, view friends, search users, view profile, view workout, updated icon, and created profile page.
+2025-03-14, 0, 0, 6, 0, 0, 0, Create server functionality for adding friends and getting scrollable feed data for a user
+2025-03-18, 0, 0, 0, 0, 7, 0, Added token functionality to frontend and backend
+2025-03-15, 0, 5, 0, 0, 0, 0, Create UI and logic to handle network errors
+2025-03-16, 12, 0, 0, 0, 0, 0, Created add friends + view friends + search users + view profile + view workout + updated icon + and created profile page.
+2025-03-18, 0, 5, 0, 0, 0, 0, Connect above functionality to backend but still WIP
+2025-03-18, 0, 0, 0, 0, 3, 0, Add feed page + test automatic login and feed page
+2025-03-24, 1, 1, 1, 0, 1, 1, Team meeting to prep for project final demo

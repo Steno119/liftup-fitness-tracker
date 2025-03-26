@@ -23,11 +23,14 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.ui.platform.LocalContext
@@ -49,6 +52,8 @@ fun CalendarScreen(
 ) {
     val context = LocalContext.current
 
+    val snackbarHostState = remember { SnackbarHostState() }
+
     // Use the current month from the uiState directly (it's already in the "yyyy/MM" format)
     val currentMonthFormatted = uiState.currentMonth.ifEmpty {
         // If the currentMonth is empty, use the current month in "yyyy/MM" format
@@ -62,6 +67,12 @@ fun CalendarScreen(
     // Automatically load the events for the current month on screen creation
     LaunchedEffect(Unit) {
         onCalendarEvent(CalendarEvent.GetMonth(currentMonthFormatted))
+    }
+    LaunchedEffect(uiState.snackbarState) {
+        if (uiState.snackbarState.showMessage) {
+            snackbarHostState.showSnackbar(uiState.snackbarState.message)
+            onCalendarEvent(CalendarEvent.DismissSnackbar)
+        }
     }
 
     // Function to navigate to the full workout page (temporary)
@@ -88,6 +99,7 @@ fun CalendarScreen(
             )
         },
         bottomBar = { BottomNavigationBar(navController) },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         content = {
             Column(modifier = Modifier.padding(it), verticalArrangement = Arrangement.Center) {
                 // Switch month buttons
@@ -652,16 +664,35 @@ fun WorkoutListDialog(
     navController: NavHostController
 ) {
     val workoutItems = uiState.showWorkoutListItems
+
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Workout Events for the Day") },
         text = {
+            val scrollState = rememberLazyListState()
+            val isAtBottom = remember { derivedStateOf {
+                scrollState.layoutInfo.visibleItemsInfo.lastOrNull()?.index == scrollState.layoutInfo.totalItemsCount - 1
+            } }
+
+            // Track chevron click state
+            val chevronClicked = remember { mutableStateOf(false) }
+
+            // LaunchedEffect to scroll when chevron is clicked
+            LaunchedEffect(chevronClicked.value) {
+                if (chevronClicked.value) {
+                    scrollState.animateScrollToItem(scrollState.layoutInfo.totalItemsCount - 1)
+                    // Reset the chevron click state after scroll
+                    chevronClicked.value = false
+                }
+            }
+
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(max = 400.dp) // Limit height, allows scrolling when needed
             ) {
                 LazyColumn(
+                    state = scrollState,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     itemsIndexed(workoutItems) { index, item ->
@@ -735,6 +766,30 @@ fun WorkoutListDialog(
                                 }
                             }
                         }
+                    }
+                }
+
+                // Show the down chevron if not at the bottom
+                if (!isAtBottom.value) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .padding(16.dp)
+                            .size(40.dp) // Adjust the size of the circle
+                            .background(Color.Gray, shape = CircleShape)
+                            .clickable {
+                                // Mark chevron as clicked to trigger scroll
+                                chevronClicked.value = true
+                            },
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.ArrowDownward,
+                            contentDescription = "Scroll Down",
+                            modifier = Modifier
+                                .align(Alignment.Center)
+                                .size(24.dp), // Adjust the size of the chevron icon
+                            tint = Color.White
+                        )
                     }
                 }
             }

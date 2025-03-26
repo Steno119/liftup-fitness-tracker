@@ -1,54 +1,78 @@
 package com.example.fitnessappcs446team14.dependencyInjection
 
-import com.example.fitnessappcs446team14.data.remote.service.ApiService
+import android.content.Context
+import android.content.SharedPreferences
+import com.example.fitnessappcs446team14.common.Constants.AUTH_PREFS
+import com.example.fitnessappcs446team14.common.TokenManager
+import com.example.fitnessappcs446team14.data.remote.service.AuthApi
+import com.example.fitnessappcs446team14.data.remote.service.WorkoutApi
+import com.example.fitnessappcs446team14.data.repository.AuthRepositoryImpl
 import com.example.fitnessappcs446team14.data.repository.FeedRepositoryImpl
-import com.example.fitnessappcs446team14.data.repository.LoginRegisterRepositoryImpl
 import com.example.fitnessappcs446team14.data.repository.WorkoutRepositoryImpl
+import com.example.fitnessappcs446team14.domain.repository.AuthRepository
 import com.example.fitnessappcs446team14.domain.repository.FeedRepository
-import com.example.fitnessappcs446team14.domain.repository.LoginRegisterRepository
 import com.example.fitnessappcs446team14.domain.repository.WorkoutRepository
-import com.example.fitnessappcs446team14.domain.useCase.AddWorkoutUC
-import com.example.fitnessappcs446team14.domain.useCase.DeleteWorkoutByIdUC
+import com.example.fitnessappcs446team14.domain.useCase.AuthUC.AuthUC
+import com.example.fitnessappcs446team14.domain.useCase.workoutUC.AddWorkoutUC
+import com.example.fitnessappcs446team14.domain.useCase.workoutUC.DeleteWorkoutByIdUC
 import com.example.fitnessappcs446team14.domain.useCase.FeedUseCases
 import com.example.fitnessappcs446team14.domain.useCase.GetFeedUC
-import com.example.fitnessappcs446team14.domain.useCase.GetWorkoutByDayUC
-import com.example.fitnessappcs446team14.domain.useCase.GetWorkoutByIdUC
-import com.example.fitnessappcs446team14.domain.useCase.GetWorkoutByMonthUC
-import com.example.fitnessappcs446team14.domain.useCase.LoginRegisterUC
-import com.example.fitnessappcs446team14.domain.useCase.LoginRegisterUseCases
-import com.example.fitnessappcs446team14.domain.useCase.UpdateWorkoutByIdUC
+import com.example.fitnessappcs446team14.domain.useCase.workoutUC.GetWorkoutByDayUC
+import com.example.fitnessappcs446team14.domain.useCase.workoutUC.GetWorkoutByIdUC
+import com.example.fitnessappcs446team14.domain.useCase.workoutUC.GetWorkoutByMonthUC
+import com.example.fitnessappcs446team14.domain.useCase.AuthUC.LoginRegisterUC
+import com.example.fitnessappcs446team14.domain.useCase.AuthUseCases
+import com.example.fitnessappcs446team14.domain.useCase.workoutUC.UpdateWorkoutByIdUC
 import com.example.fitnessappcs446team14.domain.useCase.WorkoutUseCases
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
 @Module
 @InstallIn(SingletonComponent::class)
 object AppModule {
+    @Provides
+    @Singleton
+    fun provideTokenManager(sharedPreferences: SharedPreferences): TokenManager {
+        return TokenManager(sharedPreferences)
+    }
+
+    @Provides
+    @Singleton
+    fun provideSharedPreferences(@ApplicationContext context: Context): SharedPreferences {
+        return context.getSharedPreferences(AUTH_PREFS, Context.MODE_PRIVATE)
+    }
+
     @Singleton
     @Provides
     fun provideLoginRegisterRepository(
-        loginRegisterApi: ApiService
-    ): LoginRegisterRepository {
-        return LoginRegisterRepositoryImpl(loginRegisterApi)
+        authApi: AuthApi
+    ): AuthRepository {
+        return AuthRepositoryImpl(authApi)
     }
 
     @Singleton
     @Provides
     fun provideLoginRegisterUseCases(
-        loginRegisterRepository: LoginRegisterRepository
-    ): LoginRegisterUseCases {
-        return LoginRegisterUseCases(
-            loginRegister = LoginRegisterUC(loginRegisterRepository),
+        tokenManager: TokenManager,
+        authRepository: AuthRepository
+    ): AuthUseCases {
+        return AuthUseCases(
+            authUC = AuthUC(authRepository),
+            loginRegister = LoginRegisterUC(
+                tokenManager,
+                authRepository
+            ),
         )
     }
 
     @Singleton
     @Provides
     fun provideWorkoutRepository(
-        workoutApi: ApiService
+        workoutApi: WorkoutApi
     ): WorkoutRepository {
         return WorkoutRepositoryImpl(workoutApi)
     }
@@ -71,7 +95,7 @@ object AppModule {
     @Singleton
     @Provides
     fun provideFeedRepository(
-        feedApi: ApiService
+        feedApi: WorkoutApi
     ): FeedRepository {
         return FeedRepositoryImpl(feedApi)
     }

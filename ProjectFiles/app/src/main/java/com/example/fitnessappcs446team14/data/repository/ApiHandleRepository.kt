@@ -15,9 +15,32 @@ abstract class ApiHandleRepository {
         const val TAG = "ApiHandleRepository"
     }
 
+    suspend fun <Res> apiGetReq(
+        apiGetReq: ApiGetReqFunc<Res>,
+    ): Resource<Res> {
+        return try { /* Automatically run on IoDispatcher since Retrofit switches automatically  */
+            val response = apiGetReq()
+            if (response.isSuccessful) {
+                response.body()?.let {
+                    return Resource.Success(it)
+                }
+            }
+            Resource.Error(response.message())
+        } catch (e: HttpException) {
+            Log.e(TAG, e.localizedMessage ?: UNEXPECTED_ERROR)
+            Resource.Error(e.localizedMessage ?: UNEXPECTED_ERROR)
+        } catch (e: IOException) {
+            Log.e(TAG, SERVER_ERROR + " " + e.localizedMessage)
+            Resource.Error(SERVER_ERROR)
+        } catch (e: Exception) {
+            Log.e(TAG, UNKNOWN_ERROR + " " + e.localizedMessage)
+            Resource.Error(UNKNOWN_ERROR)
+        }
+    }
+
     suspend fun <Req, Res> apiPostReq(
         apiPostReq: ApiPostReqFunc<Req, Res>,
-        userData: Req
+        userData: Req,
     ): Resource<Res> {
         return try { /* Automatically run on IoDispatcher since Retrofit switches automatically  */
             val response = apiPostReq(userData)
@@ -40,5 +63,5 @@ abstract class ApiHandleRepository {
     }
 }
 
-
+typealias ApiGetReqFunc<Res> = suspend () -> Response<Res>
 typealias ApiPostReqFunc<Req, Res> = suspend (userData: Req) -> Response<Res>
