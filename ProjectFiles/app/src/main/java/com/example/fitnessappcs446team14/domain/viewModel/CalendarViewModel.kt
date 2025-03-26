@@ -2,7 +2,6 @@ package com.example.fitnessappcs446team14.domain.viewModel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.fitnessappcs446team14.common.Constants
 import com.example.fitnessappcs446team14.common.Resource
 import com.example.fitnessappcs446team14.ui.pages.calendar.userActions.CalendarEvent
 import com.example.fitnessappcs446team14.ui.pages.calendar.userActions.CalendarUiState
@@ -15,7 +14,6 @@ import com.example.fitnessappcs446team14.domain.useCase.WorkoutUseCases
 import com.example.fitnessappcs446team14.types.SnackbarState
 import com.example.fitnessappcs446team14.types.SnackbarType
 import kotlinx.coroutines.launch
-import kotlinx.datetime.LocalDate
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -52,7 +50,6 @@ class CalendarViewModel @Inject constructor(
             is CalendarEvent.GetMonth -> {
                 viewModelScope.launch {
                     val response = workoutUseCases.getWorkoutByMonth(
-                        user = Constants.TEST_USERNAME, // TODO: update this user
                         yearMonth = calendarEvent.YearMonth
                     )
 
@@ -78,7 +75,6 @@ class CalendarViewModel @Inject constructor(
             is CalendarEvent.AddWorkoutDate -> {
                 viewModelScope.launch {
                     val addWorkoutResponse = workoutUseCases.addWorkout(
-                        user = Constants.TEST_USERNAME, // TODO: update this user
                         workout = calendarEvent.newWorkout
                     )
                     if (addWorkoutResponse.data == null) {
@@ -94,7 +90,6 @@ class CalendarViewModel @Inject constructor(
                     )
 
                     val refreshWorkoutsResponse = workoutUseCases.getWorkoutByMonth(
-                        user = Constants.TEST_USERNAME, // TODO: update this user
                         yearMonth = _uiState.value.currentMonth
                     )
                     if (refreshWorkoutsResponse.data == null) {
@@ -129,7 +124,6 @@ class CalendarViewModel @Inject constructor(
                     )
 
                     val refreshWorkoutsResponse = workoutUseCases.getWorkoutByMonth(
-                        user = Constants.TEST_USERNAME, // TODO: update this user
                         yearMonth = _uiState.value.currentMonth
                     )
                     if (refreshWorkoutsResponse.data == null) {
@@ -164,7 +158,6 @@ class CalendarViewModel @Inject constructor(
                     )
 
                     val refreshWorkoutsResponse = workoutUseCases.getWorkoutByMonth(
-                        user = Constants.TEST_USERNAME, // TODO: update this user
                         yearMonth = _uiState.value.currentMonth
                     )
                     if (refreshWorkoutsResponse.data == null) {
@@ -207,7 +200,6 @@ class CalendarViewModel @Inject constructor(
                 // Then navigate to the new workout
                 viewModelScope.launch {
                     val addWorkoutResponse = workoutUseCases.addWorkout(
-                        user = Constants.TEST_USERNAME, // TODO: update this user
                         workout = newWorkout
                     )
                     if (addWorkoutResponse.data == null) {

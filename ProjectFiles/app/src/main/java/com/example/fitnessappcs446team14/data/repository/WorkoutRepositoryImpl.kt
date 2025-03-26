@@ -35,10 +35,9 @@ class WorkoutRepositoryImpl @Inject constructor(
     }
 
     override suspend fun addWorkout(
-        username: String,
         workout: WorkoutItem
     ): Resource<AddWorkoutResponse> {
-        val addWorkoutRequest = AddWorkoutRequest(user = username, yearMonth = workout.yearMonth, workout = workout)
+        val addWorkoutRequest = AddWorkoutRequest(yearMonth = workout.yearMonth, workout = workout)
         val apiPostReqFunc: ApiPostReqFunc<AddWorkoutRequest, AddWorkoutResponse> = { req ->
             workoutApi.addWorkout(req)
         }
@@ -46,10 +45,9 @@ class WorkoutRepositoryImpl @Inject constructor(
     }
 
     override suspend fun getWorkoutByMonth(
-        user: String,
         yearMonth: String,
     ): Resource<GetWorkoutByMonthResponse> {
-        val getWorkoutByMonthRequest = GetWorkoutByMonthRequest(user = user, yearMonth = yearMonth)
+        val getWorkoutByMonthRequest = GetWorkoutByMonthRequest(yearMonth = yearMonth)
         val apiPostReqFunc: ApiPostReqFunc<GetWorkoutByMonthRequest, GetWorkoutByMonthResponse> = { req ->
             workoutApi.getWorkoutByMonth(req)
         }

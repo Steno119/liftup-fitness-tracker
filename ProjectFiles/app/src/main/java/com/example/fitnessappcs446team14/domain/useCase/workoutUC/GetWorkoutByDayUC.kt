@@ -20,12 +20,11 @@ class GetWorkoutByDayUC @Inject constructor(
     }
 
     suspend operator fun invoke(
-        user: String,
         date: String,
     ): Resource<List<WorkoutItem>> {
         val yearMonth = date.split("/").take(2).joinToString("/")
         val day = date.takeLast(2).toInt()
-        val result = workoutRepository.getWorkoutByMonth(user = user, yearMonth = yearMonth)
+        val result = workoutRepository.getWorkoutByMonth(yearMonth = yearMonth)
         return if (result.data != null) {
             if (result.data.success) {
                 // replace each workoutWrapper item with an actual WorkoutItem

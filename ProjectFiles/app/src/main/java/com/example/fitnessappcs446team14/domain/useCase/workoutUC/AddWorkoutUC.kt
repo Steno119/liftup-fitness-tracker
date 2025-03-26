@@ -17,10 +17,9 @@ class AddWorkoutUC @Inject constructor(
     }
 
     suspend operator fun invoke(
-        user: String,
         workout: WorkoutItem,
     ): Resource<String> {
-        val result = workoutRepository.addWorkout(user, workout)
+        val result = workoutRepository.addWorkout(workout)
         return if (result.data != null) {
             if (result.data.success) Resource.Success(result.data.id) else Resource.Error(FAILED)
         } else {

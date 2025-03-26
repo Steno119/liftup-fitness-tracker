@@ -15,7 +15,6 @@ interface WorkoutRepository {
     ): Resource<UpdateWorkoutByIdResponse>
 
     suspend fun addWorkout(
-        username: String = "",
         workout: WorkoutItem
     ): Resource<AddWorkoutResponse>
 
@@ -24,7 +23,6 @@ interface WorkoutRepository {
     ): Resource<GetWorkoutByIdResponse>
 
     suspend fun getWorkoutByMonth(
-        user: String = "",
         yearMonth: String = "",
     ): Resource<GetWorkoutByMonthResponse>
 

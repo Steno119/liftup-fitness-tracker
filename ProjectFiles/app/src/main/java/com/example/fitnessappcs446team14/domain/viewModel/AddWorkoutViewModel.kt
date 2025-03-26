@@ -2,7 +2,6 @@ package com.example.fitnessappcs446team14.domain.viewModel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.fitnessappcs446team14.common.Constants
 import com.example.fitnessappcs446team14.domain.useCase.WorkoutUseCases
 import com.example.fitnessappcs446team14.types.SnackbarState
 import com.example.fitnessappcs446team14.types.SnackbarType
@@ -47,7 +46,6 @@ class AddWorkoutViewModel @Inject constructor(
             is AddWorkoutEvent.AddWorkout -> {
                 viewModelScope.launch {
                     val response = workoutUseCases.addWorkout(
-                        user = Constants.TEST_USERNAME, // TODO: User State - We don't have state for user right now so hardcode a value
                         workout = addWorkoutEvent.newWorkout
                     )
 
