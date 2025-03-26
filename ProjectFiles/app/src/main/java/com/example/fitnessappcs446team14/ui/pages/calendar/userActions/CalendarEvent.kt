@@ -8,7 +8,7 @@ sealed interface CalendarEvent {
     data class RemoveWorkoutDate(val workout: WorkoutItem): CalendarEvent
     data class EditWorkoutDate(val oldWorkout: WorkoutItem, val newWorkout: WorkoutItem): CalendarEvent
     data class ShowAddEventDialog(val show: Boolean, val date: String): CalendarEvent
-    data class ShowEditEventDialog(val show: Boolean, val selectedEvent: WorkoutItem?): CalendarEvent
     data class ShowWorkoutList(val show: Boolean, val workoutItems: List<WorkoutItem>): CalendarEvent
+    data class CopyWorkoutDate(val workout: WorkoutItem, val moveToPage: (id: String) -> Unit): CalendarEvent
     data object DismissSnackbar: CalendarEvent
 }
