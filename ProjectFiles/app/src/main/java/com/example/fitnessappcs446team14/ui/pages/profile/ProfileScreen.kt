@@ -103,7 +103,9 @@ fun ProfileEditView(
     ) {
         if (uiState.error.isNotBlank()) {
             Text(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 32.dp),
                 text = uiState.error,
                 color = MaterialTheme.colorScheme.error
             )

@@ -104,6 +104,7 @@ class ProfileViewModel @Inject constructor(
         _uiState.update {
             it.copy(
                 name = "John Doe",
+                email = "jdoe4@gmail.com",
                 username = "jdoe4",
                 fakeSetting = true
             )
