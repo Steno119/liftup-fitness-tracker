@@ -3,6 +3,8 @@ package com.example.fitnessappcs446team14.domain.viewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.fitnessappcs446team14.domain.useCase.WorkoutUseCases
+import com.example.fitnessappcs446team14.types.SnackbarState
+import com.example.fitnessappcs446team14.types.SnackbarType
 import com.example.fitnessappcs446team14.ui.pages.viewOthersWorkout.userActions.ViewOthersWorkoutEvent
 import com.example.fitnessappcs446team14.ui.pages.viewOthersWorkout.userActions.ViewOthersWorkoutUIState
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -23,8 +25,27 @@ class ViewOthersWorkoutViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(ViewOthersWorkoutUIState())
     val uiState: StateFlow<ViewOthersWorkoutUIState> = _uiState
 
+    private fun showSnackbar(type: SnackbarType, message: String) {
+        _uiState.update {
+            it.copy(
+                snackbarState = SnackbarState(
+                    showMessage = true,
+                    type = type,
+                    message = message,
+                )
+            )
+        }
+    }
+
     fun onViewOthersWorkout(viewOthersWorkoutEvent: ViewOthersWorkoutEvent) {
         when(viewOthersWorkoutEvent) {
+            is ViewOthersWorkoutEvent.DismissSnackbar -> {
+                _uiState.update {
+                    it.copy(
+                        snackbarState = SnackbarState()
+                    )
+                }
+            }
             is ViewOthersWorkoutEvent.GetWorkout -> {
                 viewModelScope.launch {
                     val response = workoutUseCases.getWorkoutById(
@@ -32,7 +53,10 @@ class ViewOthersWorkoutViewModel @Inject constructor(
                     )
 
                     if (response.data == null) {
-                        // TODO: Actually handle error response properly
+                        showSnackbar(
+                            type = SnackbarType.ERROR,
+                            message = response.message?: "Failed to retrieve friend's workouts"
+                        )
                         return@launch
                     }
                     _uiState.update {
@@ -52,7 +76,10 @@ class ViewOthersWorkoutViewModel @Inject constructor(
                         endTime = SimpleDateFormat("hh:mm a", Locale.US).format(Date().time + 3600000)
                     )
                     if (workoutToCopy == null) {
-                        // TODO: deal with case where workout isn't set
+                        showSnackbar(
+                            type = SnackbarType.ERROR,
+                            message = "An unexpected error has occurred"
+                        )
                         return@launch
                     }
 
@@ -60,7 +87,10 @@ class ViewOthersWorkoutViewModel @Inject constructor(
                         workout = workoutToCopy
                     )
                     if (response.data == null) {
-                        // TODO: Actually handle error response properly
+                        showSnackbar(
+                            type = SnackbarType.ERROR,
+                            message = response.message?: "Failed to copy workout"
+                        )
                         return@launch
                     }
                     viewOthersWorkoutEvent.moveToDetails(response.data)

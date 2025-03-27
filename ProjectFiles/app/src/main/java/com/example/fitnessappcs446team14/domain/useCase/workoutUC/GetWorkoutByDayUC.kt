@@ -15,7 +15,7 @@ class GetWorkoutByDayUC @Inject constructor(
 ) {
     companion object {
         const val UNEXPECTED_ERROR = Constants.NETWORK_ERROR
-        const val FAILED = "We were unable to retrieve your workouts."
+        const val FAILED = "Failed to retrieve workouts."
         const val TAG = "GetWorkoutByMonthUC"
     }
 

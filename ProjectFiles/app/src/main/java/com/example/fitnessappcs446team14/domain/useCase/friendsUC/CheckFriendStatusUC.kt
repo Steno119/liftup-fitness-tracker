@@ -1,6 +1,7 @@
 package com.example.fitnessappcs446team14.domain.useCase.friendsUC
 
 import android.util.Log
+import com.example.fitnessappcs446team14.common.Constants
 import com.example.fitnessappcs446team14.common.Resource
 import com.example.fitnessappcs446team14.domain.repository.FriendsRepository
 import com.example.fitnessappcs446team14.types.SearchStatusResponse
@@ -10,8 +11,8 @@ class CheckFriendStatusUC @Inject constructor(
     private val checkFriendStatusRepository: FriendsRepository
 ) {
     companion object {
-        const val UNEXPECTED_ERROR = "An unexpected error has occurred."
-        const val FAILED = "We were unable to check your friend status."
+        const val UNEXPECTED_ERROR = Constants.NETWORK_ERROR
+        const val FAILED = "Failed to check friend status"
         const val TAG = "CheckFriendStatusUC"
     }
 
