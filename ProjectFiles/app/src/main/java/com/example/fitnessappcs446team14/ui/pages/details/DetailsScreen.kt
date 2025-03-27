@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ChevronLeft
@@ -23,7 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -48,7 +46,7 @@ fun DetailsScreen(
     onEvent: (DetailsEvent) -> Unit
 ) {
     val context = LocalContext.current
-    val dateFormat = SimpleDateFormat("yyyy/MM/dd", Locale.US)
+    val dateFormat = SimpleDateFormat("yyyy/MM", Locale.US)
     val timeFormat = SimpleDateFormat("hh:mm a", Locale.US)
     val calendar = Calendar.getInstance()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -417,7 +415,7 @@ fun ExerciseBox(
                         )
                     }
                     DropdownMenu(expanded = expandedType, onDismissRequest = { expandedType = false }) {
-                        KpiType.values().forEach { type ->
+                        KpiType.entries.forEach { type ->
                             DropdownMenuItem(
                                 text = { Text(type.displayString) },
                                 onClick = {
@@ -467,7 +465,7 @@ fun ExerciseBox(
                     }
 
                     DropdownMenu(expanded = expandedUnit, onDismissRequest = { expandedUnit = false }) {
-                        KpiUnit.values().forEach { unit ->
+                        KpiUnit.entries.forEach { unit ->
                             DropdownMenuItem(
                                 text = { Text(unit.displayString) },
                                 onClick = {
