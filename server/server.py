@@ -456,7 +456,8 @@ def save_profile():
     )
 
     if update_result.matched_count > 0:
-        return jsonify({"success": True})
+        token = generateToken(new_username)
+        return jsonify({"success": True, "token": token})
     else:
         return jsonify({"error": "User not updated successfully."})
 
