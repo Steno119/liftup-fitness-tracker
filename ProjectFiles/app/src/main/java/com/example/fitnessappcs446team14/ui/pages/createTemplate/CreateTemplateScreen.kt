@@ -65,7 +65,7 @@ fun CreateTemplateScreen(
                 .padding(innerPadding)
         ) {
             TopAppBar(
-                title = { Text("Workout Details") },
+                title = { Text("Template Details") },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
                         Icon(Icons.Filled.ChevronLeft, contentDescription = "Back")
@@ -90,8 +90,8 @@ fun CreateTemplateScreen(
                     if (showDeleteDialog) {
                         AlertDialog(
                             onDismissRequest = { showDeleteDialog = false },
-                            title = { Text("Delete Workout") },
-                            text = { Text("Are you sure you want to delete this workout? This action cannot be undone.") },
+                            title = { Text("Delete Template") },
+                            text = { Text("Are you sure you want to delete this template? This action cannot be undone.") },
                             confirmButton = {
                                 Button(
                                     onClick = {
@@ -119,7 +119,7 @@ fun CreateTemplateScreen(
                     onValueChange = {
                         onEvent(CreateTemplateEvent.EditTemplate(currentTemplate.copy(workoutName = it)))
                     },
-                    label = { Text("Workout Name") },
+                    label = { Text("Template Name") },
                     modifier = Modifier.fillMaxWidth()
                 )
 

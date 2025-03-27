@@ -145,39 +145,59 @@ fun DetailsScreen(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                Text("Workout Date", style = MaterialTheme.typography.labelMedium)
-                Button(
-                    onClick = {
-                        val datePicker = DatePickerDialog(
-                            context,
-                            { _, year, month, dayOfMonth ->
-                                val selectedDate = Calendar.getInstance().apply {
-                                    set(Calendar.YEAR, year)
-                                    set(Calendar.MONTH, month)
-                                    set(Calendar.DAY_OF_MONTH, dayOfMonth)
-                                }
-                                onEvent(
-                                    DetailsEvent.EditWorkout(
-                                        // Need to set first 7 characters of the date string to be the year/month
-                                        // YearMonth is in the format "yyyy/MM", so we need to format the date to match
-                                        // Then turn the last two chars into the day
-                                        currentWorkout.copy(
-                                            yearMonth = dateFormat.format(
-                                                selectedDate.time
-                                            ), day = dayOfMonth
-                                        )
-
-                                    )
-                                )
-                            },
-                            calendar.get(Calendar.YEAR),
-                            calendar.get(Calendar.MONTH),
-                            calendar.get(Calendar.DAY_OF_MONTH)
-                        )
-                        datePicker.show()
-                    }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text(text = currentWorkout.yearMonth + "/" + (if (currentWorkout.day < 10) "0" else "") + currentWorkout.day)
+                    Column {
+                        Text("Workout Date", style = MaterialTheme.typography.labelMedium)
+                        Button(
+                            onClick = {
+                                val datePicker = DatePickerDialog(
+                                    context,
+                                    { _, year, month, dayOfMonth ->
+                                        val selectedDate = Calendar.getInstance().apply {
+                                            set(Calendar.YEAR, year)
+                                            set(Calendar.MONTH, month)
+                                            set(Calendar.DAY_OF_MONTH, dayOfMonth)
+                                        }
+                                        onEvent(
+                                            DetailsEvent.EditWorkout(
+                                                // Need to set first 7 characters of the date string to be the year/month
+                                                // YearMonth is in the format "yyyy/MM", so we need to format the date to match
+                                                // Then turn the last two chars into the day
+                                                currentWorkout.copy(
+                                                    yearMonth = dateFormat.format(
+                                                        selectedDate.time
+                                                    ), day = dayOfMonth
+                                                )
+
+                                            )
+                                        )
+                                    },
+                                    calendar.get(Calendar.YEAR),
+                                    calendar.get(Calendar.MONTH),
+                                    calendar.get(Calendar.DAY_OF_MONTH)
+                                )
+                                datePicker.show()
+                            }
+                        ) {
+                            Text(text = currentWorkout.yearMonth + "/" + (if (currentWorkout.day < 10) "0" else "") + currentWorkout.day)
+                        }
+                    }
+
+                    Column (
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        // A switch to toggle the workout visibility
+                        Text("Public Workout", style = MaterialTheme.typography.labelMedium)
+                        Switch(
+                            checked = currentWorkout.isPublic,
+                            onCheckedChange = {
+                                onEvent(DetailsEvent.EditWorkout(currentWorkout.copy(isPublic = it)))
+                            }
+                        )
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))

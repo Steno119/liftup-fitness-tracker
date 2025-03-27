@@ -43,6 +43,8 @@ fun AddWorkoutScreen(
     var showDialog by remember { mutableStateOf(false) }
     var newTemplateName by remember { mutableStateOf("") }
 
+    var isPublic by remember { mutableStateOf(false) }
+
     val isButtonEnabled = uiState.workoutName.isNotEmpty() &&
             uiState.date.isNotEmpty() &&
             uiState.startTime.isNotEmpty() &&
@@ -73,6 +75,26 @@ fun AddWorkoutScreen(
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
                         Icon(Icons.Filled.ChevronLeft, contentDescription = "Back")
+                    }
+                },
+                actions = {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(0.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = "Public",
+                            style = MaterialTheme.typography.bodyMedium.copy(color = Color.Gray)
+                        )
+
+                        Switch(
+                            checked = isPublic,
+                            onCheckedChange = { isPublic = it },
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = MaterialTheme.colorScheme.primary,
+                                checkedTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
+                            )
+                        )
                     }
                 }
             )
@@ -294,6 +316,7 @@ fun AddWorkoutScreen(
                         day = uiState.date.substring(8, 10).toInt(),
                         startTime = uiState.startTime,
                         endTime = uiState.endTime,
+                        isPublic = isPublic,
                     )
                     onEvent(
                         AddWorkoutEvent.AddWorkout(newWorkout, uiState.currentTemplate) { id ->

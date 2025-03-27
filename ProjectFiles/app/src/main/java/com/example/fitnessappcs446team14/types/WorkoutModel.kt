@@ -7,6 +7,7 @@ data class WorkoutItem(
     val startTime: String = "",
     val endTime: String = "",
     val workoutName: String = "",
+    val isPublic: Boolean = false,
     val exercises: List<Exercise> = emptyList()
 )
 
