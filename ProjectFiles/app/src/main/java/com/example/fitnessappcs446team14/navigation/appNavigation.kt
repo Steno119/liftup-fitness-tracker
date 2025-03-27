@@ -11,6 +11,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.fitnessappcs446team14.domain.viewModel.AddFriendsViewModel
 import com.example.fitnessappcs446team14.domain.viewModel.AddWorkoutViewModel
 import com.example.fitnessappcs446team14.domain.viewModel.CalendarViewModel
+import com.example.fitnessappcs446team14.domain.viewModel.CreateTemplateViewModel
 import com.example.fitnessappcs446team14.domain.viewModel.DetailsViewModel
 import com.example.fitnessappcs446team14.domain.viewModel.HomeViewModel
 import com.example.fitnessappcs446team14.domain.viewModel.FeedViewModel
@@ -30,6 +31,7 @@ import com.example.fitnessappcs446team14.domain.viewModel.ViewProfileViewModel
 import com.example.fitnessappcs446team14.ui.pages.addFriends.AddFriendsScreen
 import com.example.fitnessappcs446team14.ui.pages.addWorkout.AddWorkoutScreen
 import com.example.fitnessappcs446team14.ui.pages.calendar.CalendarScreen
+import com.example.fitnessappcs446team14.ui.pages.createTemplate.CreateTemplateScreen
 import com.example.fitnessappcs446team14.ui.pages.details.DetailsScreen
 import com.example.fitnessappcs446team14.ui.pages.feed.FeedScreen
 import com.example.fitnessappcs446team14.ui.pages.kpis.KpiScreen
@@ -195,6 +197,17 @@ fun AppNavigation(
                 uid = uid,
                 uiState = viewOthersWorkoutUiState,
                 onEvent = viewOthersWorkoutViewModel::onViewOthersWorkout
+            )
+        }
+        composable(Screen.CreateTemplate.route) { backStackEntry ->
+            val uid = backStackEntry.arguments?.getString("uid") ?: "DefaultID"
+            val createTemplateViewModel: CreateTemplateViewModel = hiltViewModel()
+            val createTemplateUiState by createTemplateViewModel.uiState.collectAsState()
+            CreateTemplateScreen(
+                navController = navController,
+                templateId = uid,
+                uiState = createTemplateUiState,
+                onEvent = createTemplateViewModel::onCreateTemplateEvent
             )
         }
     }

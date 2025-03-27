@@ -1,0 +1,399 @@
+package com.example.fitnessappcs446team14.ui.pages.createTemplate
+
+import com.example.fitnessappcs446team14.ui.pages.createTemplate.userActions.CreateTemplateEvent
+import com.example.fitnessappcs446team14.ui.pages.createTemplate.userActions.CreateTemplateUIState
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDownward
+import androidx.compose.material.icons.filled.ChevronLeft
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Done
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.navigation.NavHostController
+import com.example.fitnessappcs446team14.types.Exercise
+import com.example.fitnessappcs446team14.types.KpiType
+import com.example.fitnessappcs446team14.types.KpiUnit
+import com.example.fitnessappcs446team14.types.Metric
+import com.example.fitnessappcs446team14.types.WorkoutItem
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun CreateTemplateScreen(
+    navController: NavHostController,
+    templateId: String,
+    uiState: CreateTemplateUIState,
+    onEvent: (CreateTemplateEvent) -> Unit
+) {
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    var template = uiState.currentTemplate
+
+    LaunchedEffect(templateId) {
+        onEvent(CreateTemplateEvent.GetTemplate(templateId))
+        template = uiState.currentTemplate
+    }
+    LaunchedEffect(uiState.snackbarState) {
+        if (uiState.snackbarState.showMessage) {
+            snackbarHostState.showSnackbar(uiState.snackbarState.message)
+            onEvent(CreateTemplateEvent.DismissSnackbar)
+        }
+    }
+
+    Scaffold(
+        modifier = Modifier.padding(16.dp),
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.White)
+                .padding(innerPadding)
+        ) {
+            TopAppBar(
+                title = { Text("Workout Details") },
+                navigationIcon = {
+                    IconButton(onClick = { navController.popBackStack() }) {
+                        Icon(Icons.Filled.ChevronLeft, contentDescription = "Back")
+                    }
+                },
+                actions = {
+                    IconButton(onClick = {
+                        template?.let { onEvent(CreateTemplateEvent.SaveTemplate(it)) }
+                        // TODO: let the viewModel handle the navigation here
+                        // Since we don't want to leave the page if saving fails somehow
+                        navController.popBackStack()
+                    }) {
+                        Icon(Icons.Filled.Done, contentDescription = "Save")
+                    }
+                    var showDeleteDialog by remember { mutableStateOf(false) }
+
+                    IconButton(onClick = { showDeleteDialog = true }) {
+                        Icon(Icons.Filled.Delete, contentDescription = "Delete")
+                    }
+
+                    // Confirmation Dialog
+                    if (showDeleteDialog) {
+                        AlertDialog(
+                            onDismissRequest = { showDeleteDialog = false },
+                            title = { Text("Delete Workout") },
+                            text = { Text("Are you sure you want to delete this workout? This action cannot be undone.") },
+                            confirmButton = {
+                                Button(
+                                    onClick = {
+                                        template?.let { onEvent(CreateTemplateEvent.DeleteTemplate(it.id)) }
+                                        showDeleteDialog = false
+                                        navController.popBackStack() // Navigate back after deletion
+                                    }
+                                ) {
+                                    Text("Delete")
+                                }
+                            },
+                            dismissButton = {
+                                Button(onClick = { showDeleteDialog = false }) {
+                                    Text("Cancel")
+                                }
+                            }
+                        )
+                    }
+                }
+            )
+
+            template?.let { currentTemplate ->
+                OutlinedTextField(
+                    value = currentTemplate.workoutName,
+                    onValueChange = {
+                        onEvent(CreateTemplateEvent.EditTemplate(currentTemplate.copy(workoutName = it)))
+                    },
+                    label = { Text("Workout Name") },
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Text("Exercises", style = MaterialTheme.typography.titleLarge)
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Box(modifier = Modifier.fillMaxSize()) {
+                    // Scroll state for the LazyColumn
+                    val scrollState = rememberLazyListState()
+                    val isAtBottom = remember {
+                        derivedStateOf {
+                            scrollState.layoutInfo.visibleItemsInfo.lastOrNull()?.index == scrollState.layoutInfo.totalItemsCount - 1 || scrollState.layoutInfo.totalItemsCount <= 0
+                        }
+                    }
+
+                    // Track when the chevron is clicked
+                    var scrollToBottom by remember { mutableStateOf(false) }
+
+                    // LazyColumn that holds the workout exercises
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(bottom = 64.dp), // Avoid scrolling under the Add Exercise button
+                        state = scrollState // Attach the scroll state to the LazyColumn
+                    ) {
+                        items(currentTemplate.exercises.size) { index ->
+                            val exercise = currentTemplate.exercises[index]
+                            HorizontalDivider()
+                            Spacer(modifier = Modifier.height(8.dp))
+
+                            // Use the new ExerciseBox composable
+                            ExerciseBox(index, exercise, currentTemplate, onEvent)
+                        }
+                    }
+
+                    // Show the down chevron if not at the bottom
+                    if (!isAtBottom.value) {
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .padding(bottom = 64.dp)
+                                .size(40.dp) // Adjust the size of the circle
+                                .background(
+                                    Color.Gray,
+                                    shape = CircleShape
+                                ) // Circular gray background
+                                .clickable {
+                                    // Trigger the scroll action by updating the state
+                                    scrollToBottom = true
+                                }
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.ArrowDownward,
+                                contentDescription = "Scroll Down",
+                                modifier = Modifier
+                                    .align(Alignment.Center)
+                                    .size(24.dp), // Adjust the size of the chevron icon
+                                tint = Color.White // Optional: set the chevron icon color to white
+                            )
+                        }
+                    }
+
+                    // Fixed "Add Exercise" button at the bottom
+                    Button(
+                        onClick = {
+                            val updatedWorkout = currentTemplate.copy(
+                                exercises = currentTemplate.exercises + Exercise(
+                                    "", emptyList()
+                                )
+                            )
+                            onEvent(CreateTemplateEvent.EditTemplate(updatedWorkout))
+                        },
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .padding(bottom = 8.dp) // Ensure the Add Exercise button isn't hidden behind the chevron
+                    ) {
+                        Text("Add Exercise")
+                    }
+
+                    // LaunchedEffect that responds to the scrollToBottom state change
+                    LaunchedEffect(scrollToBottom) {
+                        if (scrollToBottom) {
+                            scrollState.animateScrollToItem(scrollState.layoutInfo.totalItemsCount - 1)
+                            scrollToBottom = false // Reset the state after the scroll action
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun ExerciseBox(
+    index: Int,
+    exercise: Exercise,
+    currentWorkout: WorkoutItem,
+    onEvent: (CreateTemplateEvent) -> Unit
+) {
+    var showDeleteDialog by remember { mutableStateOf(false) }
+
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            OutlinedTextField(
+                value = exercise.name,
+                onValueChange = {
+                    val updatedExercises = currentWorkout.exercises.toMutableList()
+                    updatedExercises[index] = exercise.copy(name = it)
+                    onEvent(CreateTemplateEvent.EditTemplate(currentWorkout.copy(exercises = updatedExercises)))
+                },
+                label = { Text("Exercise Name") },
+                modifier = Modifier.weight(1f)
+            )
+
+            Spacer(modifier = Modifier.width(8.dp))
+
+            IconButton(
+                onClick = {
+                    showDeleteDialog = true
+                }
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Delete,
+                    contentDescription = "Delete Exercise",
+                    tint = Color.Red,
+                    modifier = Modifier
+                        .border(3.dp, Color.Red, CircleShape)
+                        .padding(4.dp)
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        exercise.kpis.forEachIndexed { metricIndex, metric ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 4.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                val fieldHeight = 56.dp
+                var expandedType by remember { mutableStateOf(false) }
+                Box(modifier = Modifier.weight(1f)) {
+                    OutlinedButton(
+                        onClick = { expandedType = true },
+                        modifier = Modifier.fillMaxWidth().height(fieldHeight),
+                        contentPadding = PaddingValues(0.dp)
+                    ) {
+                        Text(
+                            metric.name.displayString,
+                            textAlign = TextAlign.Center,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                    DropdownMenu(expanded = expandedType, onDismissRequest = { expandedType = false }) {
+                        KpiType.values().forEach { type ->
+                            DropdownMenuItem(
+                                text = { Text(type.displayString) },
+                                onClick = {
+                                    val updatedMetrics = exercise.kpis.toMutableList()
+                                    updatedMetrics[metricIndex] = metric.copy(name = type)
+                                    val updatedExercises = currentWorkout.exercises.toMutableList()
+                                    updatedExercises[index] = exercise.copy(kpis = updatedMetrics)
+                                    onEvent(CreateTemplateEvent.EditTemplate(currentWorkout.copy(exercises = updatedExercises)))
+                                    expandedType = false
+                                }
+                            )
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.width(8.dp))
+
+                OutlinedTextField(
+                    value = metric.value,
+                    onValueChange = {
+                        val updatedMetrics = exercise.kpis.toMutableList()
+                        updatedMetrics[metricIndex] = metric.copy(value = it)
+                        val updatedExercises = currentWorkout.exercises.toMutableList()
+                        updatedExercises[index] = exercise.copy(kpis = updatedMetrics)
+                        onEvent(CreateTemplateEvent.EditTemplate(currentWorkout.copy(exercises = updatedExercises)))
+                    },
+                    label = { Text("Value") },
+                    modifier = Modifier.weight(1f).fillMaxWidth().heightIn(min = fieldHeight),
+                    singleLine = false,
+                    enabled = false
+                )
+
+                Spacer(modifier = Modifier.width(8.dp))
+
+                var expandedUnit by remember { mutableStateOf(false) }
+                Box(modifier = Modifier.weight(1f)) {
+                    OutlinedButton(
+                        onClick = { expandedUnit = true },
+                        modifier = Modifier.fillMaxWidth().height(fieldHeight),
+                        contentPadding = PaddingValues(0.dp)
+                    ) {
+                        Text(
+                            metric.unit.displayString,
+                            textAlign = TextAlign.Center,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+
+                    DropdownMenu(expanded = expandedUnit, onDismissRequest = { expandedUnit = false }) {
+                        KpiUnit.values().forEach { unit ->
+                            DropdownMenuItem(
+                                text = { Text(unit.displayString) },
+                                onClick = {
+                                    val updatedMetrics = exercise.kpis.toMutableList()
+                                    updatedMetrics[metricIndex] = metric.copy(unit = unit)
+                                    val updatedExercises = currentWorkout.exercises.toMutableList()
+                                    updatedExercises[index] = exercise.copy(kpis = updatedMetrics)
+                                    onEvent(CreateTemplateEvent.EditTemplate(currentWorkout.copy(exercises = updatedExercises)))
+                                    expandedUnit = false
+                                }
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
+            Button(
+                onClick = {
+                    val updatedExercises = currentWorkout.exercises.toMutableList()
+                    val updatedMetrics = exercise.kpis + Metric(KpiType.NA, "", KpiUnit.NA)
+                    updatedExercises[index] = exercise.copy(kpis = updatedMetrics)
+                    onEvent(CreateTemplateEvent.EditTemplate(currentWorkout.copy(exercises = updatedExercises)))
+                }
+            ) {
+                Text("Add Metric")
+            }
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+    }
+
+    // Confirmation Dialog for Deleting an Exercise
+    if (showDeleteDialog) {
+        AlertDialog(
+            onDismissRequest = { showDeleteDialog = false },
+            title = { Text("Confirm Deletion") },
+            text = { Text("Do you really want to delete this exercise?") },
+            confirmButton = {
+                Button(onClick = {
+                    val updatedExercises = currentWorkout.exercises.toMutableList()
+                    updatedExercises.removeAt(index)
+                    onEvent(CreateTemplateEvent.EditTemplate(currentWorkout.copy(exercises = updatedExercises)))
+                    showDeleteDialog = false
+                }) {
+                    Text("Delete")
+                }
+            },
+            dismissButton = {
+                Button(onClick = { showDeleteDialog = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
+}
