@@ -4,5 +4,6 @@ import com.google.gson.annotations.SerializedName
 
 data class EditProfileResponse(
     @SerializedName("success") val success: Boolean = false,
-    @SerializedName("error") val error: String = ""
+    @SerializedName("token") val token: String?,
+    @SerializedName("error") val error: String?
 )

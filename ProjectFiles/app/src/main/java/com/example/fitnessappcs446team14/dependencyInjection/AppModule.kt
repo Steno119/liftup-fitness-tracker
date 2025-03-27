@@ -126,10 +126,11 @@ object AppModule {
     @Singleton
     @Provides
     fun provideProfileUseCases(
+        tokenManager: TokenManager,
         profileRepository: ProfileRepository
     ): ProfileUseCases {
         return ProfileUseCases(
-            saveEditProfile = SaveProfileEditUC(profileRepository)
+            saveEditProfile = SaveProfileEditUC(tokenManager, profileRepository)
         )
     }
 }
