@@ -68,50 +68,67 @@ class CreateTemplateViewModel @Inject constructor(
                     // )
 
                     // For now, just return a fake template
-                    _uiState.value = CreateTemplateUIState(
-                        currentTemplate = WorkoutItem(
-                            id = "0",
-                            yearMonth = "2025-03",
-                            day = 30,
-                            startTime = "9:00 AM",
-                            endTime = "10:00 AM",
-                            workoutName = "Legs",
-                            exercises = listOf(
-                                Exercise(
-                                    name = "Squats",
-                                    listOf(
-                                        Metric(KpiType.REPS, "", KpiUnit.REPS),
-                                        Metric(KpiType.WEIGHT, "", KpiUnit.LBS),
-                                        Metric(KpiType.SETS, "", KpiUnit.SETS)
+                    _uiState.update {
+                        it.copy(
+                            currentTemplate = WorkoutItem(
+                                id = "0",
+                                yearMonth = "2025-03",
+                                day = 30,
+                                startTime = "9:00 AM",
+                                endTime = "10:00 AM",
+                                workoutName = "Legs",
+                                exercises = listOf(
+                                    Exercise(
+                                        name = "Squats",
+                                        listOf(
+                                            Metric(KpiType.REPS, "", KpiUnit.REPS),
+                                            Metric(KpiType.WEIGHT, "", KpiUnit.LBS),
+                                            Metric(KpiType.SETS, "", KpiUnit.SETS)
+                                        ),
+                                        id = "0"
                                     ),
-                                    id = "0"
-                                ),
-                                Exercise(
-                                    name = "Deadlifts",
-                                    listOf(
-                                        Metric(KpiType.REPS, "", KpiUnit.REPS),
-                                        Metric(KpiType.WEIGHT, "", KpiUnit.LBS),
-                                        Metric(KpiType.SETS, "", KpiUnit.SETS)
+                                    Exercise(
+                                        name = "Deadlifts",
+                                        listOf(
+                                            Metric(KpiType.REPS, "", KpiUnit.REPS),
+                                            Metric(KpiType.WEIGHT, "", KpiUnit.LBS),
+                                            Metric(KpiType.SETS, "", KpiUnit.SETS)
+                                        ),
+                                        id = "1"
                                     ),
-                                    id = "1"
-                                ),
-                                Exercise(
-                                    name = "Run",
-                                    listOf(
-                                        Metric(KpiType.DISTANCE, "", KpiUnit.KM),
-                                        Metric(KpiType.DURATION, "", KpiUnit.MIN)
-                                    ),
-                                    id = "2"
+                                    Exercise(
+                                        name = "Run",
+                                        listOf(
+                                            Metric(KpiType.DISTANCE, "", KpiUnit.KM),
+                                            Metric(KpiType.DURATION, "", KpiUnit.MIN)
+                                        ),
+                                        id = "2"
+                                    )
                                 )
                             )
                         )
-                    )
+                    }
                 }
             }
             is CreateTemplateEvent.EditTemplate -> {
-                _uiState.value = CreateTemplateUIState(
-                    currentTemplate = createTemplateEvent.template
-                )
+                viewModelScope.launch { // TODO: Implement edit template
+                    // val response = workoutUseCases.updateWorkoutById(
+                    //     workout = detailsEvent.workout
+                    // )
+                    // if (response.data != true) {
+                    //     showSnackbar(
+                    //         type = SnackbarType.ERROR,
+                    //         message = response.message?: "Failed to save workout"
+                    //     )
+                    //     return@launch
+                    // }
+                    _uiState.update {
+                        it.copy(
+                            currentTemplate = createTemplateEvent.template
+                        )
+                    }
+                }
+
             }
             is CreateTemplateEvent.DeleteTemplate -> {
                 viewModelScope.launch { // TODO: Implement delete template
@@ -162,7 +179,7 @@ class CreateTemplateViewModel @Inject constructor(
                         it.copy(
                             exercises = listOf(
                                 Exercise(
-                                    name = "Bench Press",
+                                    name = "Bench Press2",
                                     kpis = listOf(
                                         Metric(
                                             name = KpiType.SETS,
@@ -183,7 +200,7 @@ class CreateTemplateViewModel @Inject constructor(
                                     id = "1"
                                 ),
                                 Exercise(
-                                    name = "Squat",
+                                    name = "Squat2",
                                     kpis = listOf(
                                         Metric(
                                             name = KpiType.SETS,
@@ -204,7 +221,7 @@ class CreateTemplateViewModel @Inject constructor(
                                     id = "2"
                                 ),
                                 Exercise(
-                                    name = "Deadlift",
+                                    name = "Deadlift2",
                                     kpis = listOf(
                                         Metric(
                                             name = KpiType.SETS,

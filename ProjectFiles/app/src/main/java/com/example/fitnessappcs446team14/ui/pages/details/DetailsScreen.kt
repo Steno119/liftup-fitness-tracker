@@ -377,7 +377,7 @@ fun DetailsScreen(
 fun ExerciseBox(
     index: Int,
     exercise: Exercise,
-    exerciseTemplateListOld: List<Exercise>,
+    exerciseTemplateList: List<Exercise>,
     currentWorkout: WorkoutItem,
     onEvent: (DetailsEvent) -> Unit,
     moveToCreateExercise: (id: String?) -> Unit
@@ -386,72 +386,6 @@ fun ExerciseBox(
     var showAddDialog by remember { mutableStateOf(false) }
     var newExerciseName by remember { mutableStateOf("") }
     var expandedDropdown by remember { mutableStateOf(false) }
-
-    var exerciseTemplateList = listOf(
-        Exercise(
-            name = "Bench Press",
-            kpis = listOf(
-                Metric(
-                    name = KpiType.SETS,
-                    value = "",
-                    unit = KpiUnit.SETS
-                ),
-                Metric(
-                    name = KpiType.REPS,
-                    value = "",
-                    unit = KpiUnit.REPS
-                ),
-                Metric(
-                    name = KpiType.WEIGHT,
-                    value = "",
-                    unit = KpiUnit.KG
-                )
-            ),
-            id = "1"
-        ),
-        Exercise(
-            name = "Squat",
-            kpis = listOf(
-                Metric(
-                    name = KpiType.SETS,
-                    value = "",
-                    unit = KpiUnit.SETS
-                ),
-                Metric(
-                    name = KpiType.REPS,
-                    value = "",
-                    unit = KpiUnit.REPS
-                ),
-                Metric(
-                    name = KpiType.WEIGHT,
-                    value = "",
-                    unit = KpiUnit.KG
-                )
-            ),
-            id = "2"
-        ),
-        Exercise(
-            name = "Deadlift",
-            kpis = listOf(
-                Metric(
-                    name = KpiType.SETS,
-                    value = "",
-                    unit = KpiUnit.SETS
-                ),
-                Metric(
-                    name = KpiType.REPS,
-                    value = "",
-                    unit = KpiUnit.REPS
-                ),
-                Metric(
-                    name = KpiType.WEIGHT,
-                    value = "",
-                    unit = KpiUnit.KG
-                )
-            ),
-            id = "3"
-        )
-    )
 
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(

@@ -68,9 +68,11 @@ class DetailsViewModel @Inject constructor(
                 }
             }
             is DetailsEvent.EditWorkout -> {
-                _uiState.value = DetailsUIState(
-                    currentWorkout = detailsEvent.workout
-                )
+                _uiState.update {
+                    it.copy(
+                        currentWorkout = detailsEvent.workout
+                    )
+                }
             }
             is DetailsEvent.DeleteWorkout -> {
                 viewModelScope.launch {
@@ -125,7 +127,7 @@ class DetailsViewModel @Inject constructor(
                         it.copy(
                             exercises = listOf(
                                 Exercise(
-                                    name = "Bench Press",
+                                    name = "Bench Press3",
                                     kpis = listOf(
                                         Metric(
                                             name = KpiType.SETS,
@@ -146,7 +148,7 @@ class DetailsViewModel @Inject constructor(
                                     id = "1"
                                 ),
                                 Exercise(
-                                    name = "Squat",
+                                    name = "Squat3",
                                     kpis = listOf(
                                         Metric(
                                             name = KpiType.SETS,
@@ -167,7 +169,7 @@ class DetailsViewModel @Inject constructor(
                                     id = "2"
                                 ),
                                 Exercise(
-                                    name = "Deadlift",
+                                    name = "Deadlift3",
                                     kpis = listOf(
                                         Metric(
                                             name = KpiType.SETS,
