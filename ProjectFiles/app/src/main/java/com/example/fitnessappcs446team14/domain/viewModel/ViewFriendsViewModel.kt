@@ -3,6 +3,8 @@ package com.example.fitnessappcs446team14.domain.viewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.fitnessappcs446team14.domain.useCase.FriendsUseCases
+import com.example.fitnessappcs446team14.types.SnackbarState
+import com.example.fitnessappcs446team14.types.SnackbarType
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -20,13 +22,36 @@ class ViewFriendsViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(ViewFriendsUIState())
     val uiState: StateFlow<ViewFriendsUIState> = _uiState
 
+    private fun showSnackbar(type: SnackbarType, message: String) {
+        _uiState.update {
+            it.copy(
+                snackbarState = SnackbarState(
+                    showMessage = true,
+                    type = type,
+                    message = message,
+                )
+            )
+        }
+    }
+
     fun onViewFriendsEvent(viewFriendsEvent: ViewFriendsEvent) {
         when(viewFriendsEvent) {
+            is ViewFriendsEvent.DismissSnackbar -> {
+                _uiState.update {
+                    it.copy(
+                        snackbarState = SnackbarState()
+                    )
+                }
+            }
             is ViewFriendsEvent.GetFriends -> {
                 viewModelScope.launch {
                     val response = friendsUseCases.getFriends()
                     if (response.data == null) {
-                        // TODO: Actually handle error response properly
+                        showSnackbar(
+                            type = SnackbarType.ERROR,
+                            message = response.message?: "Failed to retrieve friends list"
+                        )
+
                         return@launch
                     }
                     _uiState.update {

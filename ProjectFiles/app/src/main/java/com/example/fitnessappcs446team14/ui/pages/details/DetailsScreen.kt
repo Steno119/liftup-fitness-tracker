@@ -91,10 +91,9 @@ fun DetailsScreen(
                 },
                 actions = {
                     IconButton(onClick = {
-                        workout?.let { onEvent(DetailsEvent.SaveWorkout(it)) }
-                        // TODO: let the viewModel handle the navigation here
-                        // Since we don't want to leave the page if saving fails somehow
-                        navController.navigate("calendar")
+                        workout?.let { onEvent(DetailsEvent.SaveWorkout(it){
+                            navController.navigate("calendar")
+                        }) }
                     }) {
                         Icon(Icons.Filled.Done, contentDescription = "Save")
                     }
@@ -113,9 +112,10 @@ fun DetailsScreen(
                             confirmButton = {
                                 Button(
                                     onClick = {
-                                        workout?.let { onEvent(DetailsEvent.DeleteWorkout(it.id)) }
+                                        workout?.let { onEvent(DetailsEvent.DeleteWorkout(it.id){
+                                            navController.popBackStack()
+                                        }) }
                                         showDeleteDialog = false
-                                        navController.popBackStack() // Navigate back after deletion
                                     }
                                 ) {
                                     Text("Delete")

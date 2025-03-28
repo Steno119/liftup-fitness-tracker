@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.fitnessappcs446team14.domain.useCase.FriendsUseCases
 import com.example.fitnessappcs446team14.types.FriendRequestAction
+import com.example.fitnessappcs446team14.types.SnackbarState
+import com.example.fitnessappcs446team14.types.SnackbarType
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -21,13 +23,35 @@ class AddFriendsViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(AddFriendsUIState())
     val uiState: StateFlow<AddFriendsUIState> = _uiState
 
+    private fun showSnackbar(type: SnackbarType, message: String) {
+        _uiState.update {
+            it.copy(
+                snackbarState = SnackbarState(
+                    showMessage = true,
+                    type = type,
+                    message = message,
+                )
+            )
+        }
+    }
+
     fun onAddFriendsEvent(addFriendsEvent: AddFriendsEvent) {
         when(addFriendsEvent) {
+            is AddFriendsEvent.DismissSnackbar -> {
+                _uiState.update {
+                    it.copy(
+                        snackbarState = SnackbarState()
+                    )
+                }
+            }
             is AddFriendsEvent.GetFriendRequests -> {
                 viewModelScope.launch {
                     val response = friendsUseCases.getFriendRequests()
                     if (response.data == null) {
-                        // TODO: Actually handle error response properly
+                        showSnackbar(
+                            type = SnackbarType.ERROR,
+                            message = response.message?: "Failed to retrieve friend requests"
+                        )
                         return@launch
                     }
                     _uiState.update {
@@ -52,7 +76,10 @@ class AddFriendsViewModel @Inject constructor(
                         searchKey = addFriendsEvent.query
                     )
                     if (response.data == null) {
-                        // TODO: handle this error properly
+                        showSnackbar(
+                            type = SnackbarType.ERROR,
+                            message = response.message?: "Failed to retrieve find users"
+                        )
                         return@launch
                     }
                     _uiState.update {
@@ -69,7 +96,10 @@ class AddFriendsViewModel @Inject constructor(
                         action = FriendRequestAction.SEND,
                     )
                     if (response.data == null) {
-                        // TODO: handle error response
+                        showSnackbar(
+                            type = SnackbarType.ERROR,
+                            message = response.message?: "Failed to send friend request"
+                        )
                         return@launch
                     }
                     val newSearchedUserMap = _uiState.value.searchedUsers.map { user ->
@@ -91,7 +121,10 @@ class AddFriendsViewModel @Inject constructor(
                         action = FriendRequestAction.UNSEND,
                     )
                     if (response.data == null) {
-                        // TODO: handle error response
+                        showSnackbar(
+                            type = SnackbarType.ERROR,
+                            message = response.message?: "Failed to remove friend request"
+                        )
                         return@launch
                     }
                     val newSearchedUserMap = _uiState.value.searchedUsers.map { user ->
@@ -113,7 +146,10 @@ class AddFriendsViewModel @Inject constructor(
                         action = FriendRequestAction.ACCEPT,
                     )
                     if (response.data == null) {
-                        // TODO: handle error response
+                        showSnackbar(
+                            type = SnackbarType.ERROR,
+                            message = response.message?: "Failed to accept friend request"
+                        )
                         return@launch
                     }
                     val newSearchedUserMap = _uiState.value.searchedUsers.map { user ->
@@ -141,7 +177,10 @@ class AddFriendsViewModel @Inject constructor(
                         action = FriendRequestAction.DECLINE,
                     )
                     if (response.data == null) {
-                        // TODO: handle error response
+                        showSnackbar(
+                            type = SnackbarType.ERROR,
+                            message = response.message?: "Failed to reject friend request"
+                        )
                         return@launch
                     }
                     val newSearchedUserMap = _uiState.value.searchedUsers.map { user ->

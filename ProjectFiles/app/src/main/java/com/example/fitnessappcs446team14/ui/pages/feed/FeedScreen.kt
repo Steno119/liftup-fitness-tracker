@@ -19,13 +19,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
-import androidx.compose.ui.input.nestedscroll.NestedScrollSource
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -47,17 +43,6 @@ fun FeedScreen(
     onFeedEvent: (FeedEvent) -> Unit,
     navController: NavHostController
 ) {
-    val nestedOverScroll = remember {
-        object : NestedScrollConnection {
-            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                if (available.y < 0) {
-                    onFeedEvent(FeedEvent.GetAdditionalWorkouts)
-                }
-                return super.onPreScroll(available, source)
-            }
-        }
-    }
-
     Scaffold(
         topBar = {
             TopAppBar(
@@ -69,11 +54,15 @@ fun FeedScreen(
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
-                    .nestedScroll(nestedOverScroll)
                     .padding(padding)
             ) {
                 items(uiState.workouts) { workout ->
                     WorkoutPost(workout)
+                }
+                item {
+                    LaunchedEffect(true) {
+                        onFeedEvent(FeedEvent.GetAdditionalWorkouts)
+                    }
                 }
             }
         }

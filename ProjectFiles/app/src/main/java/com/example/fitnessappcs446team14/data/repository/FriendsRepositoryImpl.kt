@@ -1,15 +1,14 @@
 package com.example.fitnessappcs446team14.data.repository
 
 import com.example.fitnessappcs446team14.common.Resource
+import com.example.fitnessappcs446team14.data.remote.api.EmptyRequest
 import com.example.fitnessappcs446team14.data.remote.api.checkFriendStatus.CheckFriendStatusRequest
 import com.example.fitnessappcs446team14.data.remote.api.checkFriendStatus.CheckFriendStatusResponse
 import com.example.fitnessappcs446team14.data.remote.api.findUsers.FindUsersRequest
 import com.example.fitnessappcs446team14.data.remote.api.findUsers.FindUsersResponse
-import com.example.fitnessappcs446team14.data.remote.api.getFriendRequests.GetFriendRequestsRequest
 import com.example.fitnessappcs446team14.data.remote.api.getFriendRequests.GetFriendRequestsResponse
 import com.example.fitnessappcs446team14.data.remote.api.getFriendWorkouts.GetFriendWorkoutsRequest
 import com.example.fitnessappcs446team14.data.remote.api.getFriendWorkouts.GetFriendWorkoutsResponse
-import com.example.fitnessappcs446team14.data.remote.api.getFriends.GetFriendsRequest
 import com.example.fitnessappcs446team14.data.remote.api.getFriends.GetFriendsResponse
 import com.example.fitnessappcs446team14.data.remote.api.updateFriendRequest.UpdateFriendRequestRequest
 import com.example.fitnessappcs446team14.data.remote.api.updateFriendRequest.UpdateFriendRequestResponse
@@ -23,16 +22,16 @@ class FriendsRepositoryImpl @Inject constructor(
 ) : FriendsRepository, ApiHandleRepository() {
 
     override suspend fun getFriends(): Resource<GetFriendsResponse> {
-        val getFriendsRequest = GetFriendsRequest
-        val apiPostReqFunc: ApiPostReqFunc<GetFriendsRequest, GetFriendsResponse> = { req ->
+        val getFriendsRequest = EmptyRequest
+        val apiPostReqFunc: ApiPostReqFunc<EmptyRequest, GetFriendsResponse> = { req ->
             friendsApiService.getFriends(req)
         }
         return apiPostReq(apiPostReqFunc, getFriendsRequest)
     }
 
     override suspend fun getFriendRequests(): Resource<GetFriendRequestsResponse> {
-        val getFriendRequestsRequest = GetFriendRequestsRequest
-        val apiPostReqFunc: ApiPostReqFunc<GetFriendRequestsRequest, GetFriendRequestsResponse> = { req ->
+        val getFriendRequestsRequest = EmptyRequest
+        val apiPostReqFunc: ApiPostReqFunc<EmptyRequest, GetFriendRequestsResponse> = { req ->
             friendsApiService.getFriendRequests(req)
         }
         return apiPostReq(apiPostReqFunc, getFriendRequestsRequest)

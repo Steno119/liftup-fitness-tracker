@@ -1,8 +1,8 @@
 package com.example.fitnessappcs446team14.data.remote.api.feed
 
-import com.example.fitnessappcs446team14.types.WorkoutItem
+import com.example.fitnessappcs446team14.types.WorkoutItemResponse
 import com.google.gson.annotations.SerializedName
 
 data class FeedResponse (
-    @SerializedName("feed") val feed: List<WorkoutItem> = emptyList()
+    @SerializedName("workouts") val feed: List<WorkoutItemResponse> = emptyList()
 )

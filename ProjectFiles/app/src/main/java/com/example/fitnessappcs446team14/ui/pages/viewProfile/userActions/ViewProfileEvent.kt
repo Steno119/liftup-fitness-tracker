@@ -8,4 +8,5 @@ interface ViewProfileEvent {
     data class GetKPIs(val uid: String): ViewProfileEvent
     data class GetIsFriendOrRequested(val uid: String): ViewProfileEvent
     data class GetWorkouts(val uid: String): ViewProfileEvent
+    data object DismissSnackbar: ViewProfileEvent
 }
