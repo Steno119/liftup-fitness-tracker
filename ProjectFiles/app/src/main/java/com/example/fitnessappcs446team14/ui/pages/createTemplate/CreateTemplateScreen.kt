@@ -10,11 +10,14 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Done
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -30,6 +33,7 @@ import com.example.fitnessappcs446team14.types.KpiType
 import com.example.fitnessappcs446team14.types.KpiUnit
 import com.example.fitnessappcs446team14.types.Metric
 import com.example.fitnessappcs446team14.types.WorkoutItem
+import com.example.fitnessappcs446team14.ui.pages.details.userActions.DetailsEvent
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -42,6 +46,10 @@ fun CreateTemplateScreen(
     val snackbarHostState = remember { SnackbarHostState() }
 
     var template = uiState.currentTemplate
+
+    LaunchedEffect(Unit) {
+        onEvent(CreateTemplateEvent.GetExercises)
+    }
 
     LaunchedEffect(templateId) {
         onEvent(CreateTemplateEvent.GetTemplate(templateId))
@@ -153,7 +161,7 @@ fun CreateTemplateScreen(
                             Spacer(modifier = Modifier.height(8.dp))
 
                             // Use the new ExerciseBox composable
-                            ExerciseBox(index, exercise, currentTemplate, onEvent)
+                            ExerciseBox(index, exercise, uiState.exercises, currentTemplate, onEvent, { navController.navigate("createExercise/$it") })
                         }
                     }
 
@@ -189,7 +197,7 @@ fun CreateTemplateScreen(
                         onClick = {
                             val updatedWorkout = currentTemplate.copy(
                                 exercises = currentTemplate.exercises + Exercise(
-                                    "", emptyList()
+                                    "", emptyList(), ""
                                 )
                             )
                             onEvent(CreateTemplateEvent.EditTemplate(updatedWorkout))
@@ -214,49 +222,151 @@ fun CreateTemplateScreen(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExerciseBox(
     index: Int,
     exercise: Exercise,
+    exerciseTemplateListOld: List<Exercise>,
     currentWorkout: WorkoutItem,
-    onEvent: (CreateTemplateEvent) -> Unit
+    onEvent: (CreateTemplateEvent) -> Unit,
+    moveToCreateExercise: (id: String?) -> Unit
 ) {
     var showDeleteDialog by remember { mutableStateOf(false) }
+    var showAddDialog by remember { mutableStateOf(false) }
+    var newExerciseName by remember { mutableStateOf("") }
+    var expandedDropdown by remember { mutableStateOf(false) }
+
+    var exerciseTemplateList = listOf(
+        Exercise(
+            name = "Bench Press",
+            kpis = listOf(
+                Metric(
+                    name = KpiType.SETS,
+                    value = "",
+                    unit = KpiUnit.SETS
+                ),
+                Metric(
+                    name = KpiType.REPS,
+                    value = "",
+                    unit = KpiUnit.REPS
+                ),
+                Metric(
+                    name = KpiType.WEIGHT,
+                    value = "",
+                    unit = KpiUnit.KG
+                )
+            ),
+            id = "1"
+        ),
+        Exercise(
+            name = "Squat",
+            kpis = listOf(
+                Metric(
+                    name = KpiType.SETS,
+                    value = "",
+                    unit = KpiUnit.SETS
+                ),
+                Metric(
+                    name = KpiType.REPS,
+                    value = "",
+                    unit = KpiUnit.REPS
+                ),
+                Metric(
+                    name = KpiType.WEIGHT,
+                    value = "",
+                    unit = KpiUnit.KG
+                )
+            ),
+            id = "2"
+        ),
+        Exercise(
+            name = "Deadlift",
+            kpis = listOf(
+                Metric(
+                    name = KpiType.SETS,
+                    value = "",
+                    unit = KpiUnit.SETS
+                ),
+                Metric(
+                    name = KpiType.REPS,
+                    value = "",
+                    unit = KpiUnit.REPS
+                ),
+                Metric(
+                    name = KpiType.WEIGHT,
+                    value = "",
+                    unit = KpiUnit.KG
+                )
+            ),
+            id = "3"
+        )
+    )
 
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 4.dp),
+            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            OutlinedTextField(
-                value = exercise.name,
-                onValueChange = {
-                    val updatedExercises = currentWorkout.exercises.toMutableList()
-                    updatedExercises[index] = exercise.copy(name = it)
-                    onEvent(CreateTemplateEvent.EditTemplate(currentWorkout.copy(exercises = updatedExercises)))
-                },
-                label = { Text("Exercise Name") },
-                modifier = Modifier.weight(1f)
-            )
+            // Dropdown for Exercise Selection
+            ExposedDropdownMenuBox(
+                expanded = expandedDropdown,
+                onExpandedChange = { expandedDropdown = !expandedDropdown }
+            ) {
+                OutlinedTextField(
+                    value = exercise.name,
+                    onValueChange = {},
+                    readOnly = true,
+                    label = { Text("Select Exercise") },
+                    trailingIcon = {
+                        Icon(Icons.Default.ArrowDownward, contentDescription = "Dropdown")
+                    },
+                    modifier = Modifier
+                        .menuAnchor()
+                        .width(200.dp) // Set a fixed width for the dropdown button
+                )
+
+                ExposedDropdownMenu(
+                    expanded = expandedDropdown,
+                    onDismissRequest = { expandedDropdown = false }
+                ) {
+                    exerciseTemplateList.forEach { template ->
+                        DropdownMenuItem(
+                            text = { Text(template.name) },
+                            onClick = {
+                                val updatedExercises = currentWorkout.exercises.toMutableList()
+                                updatedExercises[index] = template
+                                onEvent(CreateTemplateEvent.EditTemplate(currentWorkout.copy(exercises = updatedExercises)))
+                                expandedDropdown = false
+                            }
+                        )
+                    }
+                }
+            }
 
             Spacer(modifier = Modifier.width(8.dp))
 
+            // Add Exercise Button (Opens Dialog)
+            IconButton(onClick = { showAddDialog = true }) {
+                Icon(imageVector = Icons.Default.Add, contentDescription = "Add Exercise", tint = Color.Blue)
+            }
+
+            // Edit Exercise Button (Only Enabled if an Exercise is Selected)
             IconButton(
-                onClick = {
-                    showDeleteDialog = true
-                }
+                onClick = { moveToCreateExercise(exercise.name) },
+                enabled = exerciseTemplateList.any { it.name == exercise.name }
             ) {
                 Icon(
-                    imageVector = Icons.Default.Delete,
-                    contentDescription = "Delete Exercise",
-                    tint = Color.Red,
-                    modifier = Modifier
-                        .border(3.dp, Color.Red, CircleShape)
-                        .padding(4.dp)
+                    imageVector = Icons.Default.Edit,
+                    contentDescription = "Edit Exercise",
+                    tint = if (exerciseTemplateList.any { it.name == exercise.name }) Color.Blue else Color.Gray
                 )
+            }
+
+            // Delete Exercise Button
+            IconButton(onClick = { showDeleteDialog = true }) {
+                Icon(imageVector = Icons.Default.Delete, contentDescription = "Delete Exercise", tint = Color.Red)
             }
         }
 
@@ -270,105 +380,86 @@ fun ExerciseBox(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                val fieldHeight = 56.dp
-                var expandedType by remember { mutableStateOf(false) }
-                Box(modifier = Modifier.weight(1f)) {
-                    OutlinedButton(
-                        onClick = { expandedType = true },
-                        modifier = Modifier.fillMaxWidth().height(fieldHeight),
-                        contentPadding = PaddingValues(0.dp)
+                // KPI Type (Static Text) with Card
+                Card(
+                    modifier = Modifier
+                        .weight(1f)
+                        .align(Alignment.CenterVertically)
+                        .padding(4.dp), // Padding inside the card
+                    elevation = CardDefaults.cardElevation(4.dp), // Elevation to create depth
+                    shape = RoundedCornerShape(8.dp), // Rounded corners
+                    colors = CardDefaults.cardColors(containerColor = Color.LightGray),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(8.dp), // Padding inside the Box
+                        contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            metric.name.displayString,
-                            textAlign = TextAlign.Center,
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold
+                            text = metric.name.displayString,
+                            fontSize = 24.sp, // Larger font size
+                            fontWeight = FontWeight.Bold,
+                            color = Color.Black
                         )
-                    }
-                    DropdownMenu(expanded = expandedType, onDismissRequest = { expandedType = false }) {
-                        KpiType.values().forEach { type ->
-                            DropdownMenuItem(
-                                text = { Text(type.displayString) },
-                                onClick = {
-                                    val updatedMetrics = exercise.kpis.toMutableList()
-                                    updatedMetrics[metricIndex] = metric.copy(name = type)
-                                    val updatedExercises = currentWorkout.exercises.toMutableList()
-                                    updatedExercises[index] = exercise.copy(kpis = updatedMetrics)
-                                    onEvent(CreateTemplateEvent.EditTemplate(currentWorkout.copy(exercises = updatedExercises)))
-                                    expandedType = false
-                                }
-                            )
-                        }
                     }
                 }
 
                 Spacer(modifier = Modifier.width(8.dp))
 
-                OutlinedTextField(
-                    value = metric.value,
-                    onValueChange = {
-                        val updatedMetrics = exercise.kpis.toMutableList()
-                        updatedMetrics[metricIndex] = metric.copy(value = it)
-                        val updatedExercises = currentWorkout.exercises.toMutableList()
-                        updatedExercises[index] = exercise.copy(kpis = updatedMetrics)
-                        onEvent(CreateTemplateEvent.EditTemplate(currentWorkout.copy(exercises = updatedExercises)))
-                    },
-                    label = { Text("Value") },
-                    modifier = Modifier.weight(1f).fillMaxWidth().heightIn(min = fieldHeight),
-                    singleLine = false,
-                    enabled = false
-                )
+
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(8.dp), // Padding inside the Box
+                    contentAlignment = Alignment.Center
+                ) {
+                    OutlinedTextField(
+                        value = metric.value,
+                        onValueChange = {
+                            val updatedMetrics = exercise.kpis.toMutableList()
+                            updatedMetrics[metricIndex] = metric.copy(value = it)
+                            val updatedExercises = currentWorkout.exercises.toMutableList()
+                            updatedExercises[index] = exercise.copy(kpis = updatedMetrics)
+                            onEvent(CreateTemplateEvent.EditTemplate(currentWorkout.copy(exercises = updatedExercises)))
+                        },
+                        label = { Text("Value") },
+                        modifier = Modifier
+                            .fillMaxWidth(),
+                        singleLine = true,
+                        enabled = true // Make it editable, or set to false for read-only
+                    )
+                }
 
                 Spacer(modifier = Modifier.width(8.dp))
 
-                var expandedUnit by remember { mutableStateOf(false) }
-                Box(modifier = Modifier.weight(1f)) {
-                    OutlinedButton(
-                        onClick = { expandedUnit = true },
-                        modifier = Modifier.fillMaxWidth().height(fieldHeight),
-                        contentPadding = PaddingValues(0.dp)
+                // KPI Unit (Static Text) with Card
+                Card(
+                    modifier = Modifier
+                        .weight(1f)
+                        .align(Alignment.CenterVertically)
+                        .padding(4.dp), // Padding inside the card
+                    elevation = CardDefaults.cardElevation(4.dp), // Elevation to create depth
+                    shape = RoundedCornerShape(8.dp), // Rounded corners
+                    colors = CardDefaults.cardColors(containerColor = Color.LightGray),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(8.dp), // Padding inside the Box
+                        contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            metric.unit.displayString,
-                            textAlign = TextAlign.Center,
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold
+                            text = metric.unit.displayString,
+                            fontSize = 24.sp, // Larger font size
+                            fontWeight = FontWeight.Bold,
+                            color = Color.Black
                         )
                     }
-
-                    DropdownMenu(expanded = expandedUnit, onDismissRequest = { expandedUnit = false }) {
-                        KpiUnit.values().forEach { unit ->
-                            DropdownMenuItem(
-                                text = { Text(unit.displayString) },
-                                onClick = {
-                                    val updatedMetrics = exercise.kpis.toMutableList()
-                                    updatedMetrics[metricIndex] = metric.copy(unit = unit)
-                                    val updatedExercises = currentWorkout.exercises.toMutableList()
-                                    updatedExercises[index] = exercise.copy(kpis = updatedMetrics)
-                                    onEvent(CreateTemplateEvent.EditTemplate(currentWorkout.copy(exercises = updatedExercises)))
-                                    expandedUnit = false
-                                }
-                            )
-                        }
-                    }
                 }
             }
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
-
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
-            Button(
-                onClick = {
-                    val updatedExercises = currentWorkout.exercises.toMutableList()
-                    val updatedMetrics = exercise.kpis + Metric(KpiType.NA, "", KpiUnit.NA)
-                    updatedExercises[index] = exercise.copy(kpis = updatedMetrics)
-                    onEvent(CreateTemplateEvent.EditTemplate(currentWorkout.copy(exercises = updatedExercises)))
-                }
-            ) {
-                Text("Add Metric")
-            }
-        }
 
         Spacer(modifier = Modifier.height(8.dp))
     }
@@ -391,6 +482,38 @@ fun ExerciseBox(
             },
             dismissButton = {
                 Button(onClick = { showDeleteDialog = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
+
+    // Dialog for Adding a New Exercise
+    if (showAddDialog) {
+        AlertDialog(
+            onDismissRequest = { showAddDialog = false },
+            title = { Text("Create New Exercise") },
+            text = {
+                OutlinedTextField(
+                    value = newExerciseName,
+                    onValueChange = { newExerciseName = it },
+                    label = { Text("Exercise Name") },
+                    singleLine = true
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        onEvent(CreateTemplateEvent.CreateExercises(Exercise(newExerciseName, emptyList(), ""), moveToCreateExercise))
+                        showAddDialog = false
+                    },
+                    enabled = newExerciseName.isNotBlank()
+                ) {
+                    Text("Create")
+                }
+            },
+            dismissButton = {
+                Button(onClick = { showAddDialog = false }) {
                     Text("Cancel")
                 }
             }

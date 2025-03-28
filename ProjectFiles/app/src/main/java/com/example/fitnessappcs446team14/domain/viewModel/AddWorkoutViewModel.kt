@@ -143,7 +143,8 @@ class AddWorkoutViewModel @Inject constructor(
                                             Metric(KpiType.REPS, "", KpiUnit.REPS),
                                             Metric(KpiType.WEIGHT, "", KpiUnit.LBS),
                                             Metric(KpiType.SETS, "", KpiUnit.SETS)
-                                        )
+                                        ),
+                                        id = "0"
                                     ),
                                     Exercise(
                                         name = "Deadlifts",
@@ -151,14 +152,16 @@ class AddWorkoutViewModel @Inject constructor(
                                             Metric(KpiType.REPS, "", KpiUnit.REPS),
                                             Metric(KpiType.WEIGHT, "", KpiUnit.LBS),
                                             Metric(KpiType.SETS, "", KpiUnit.SETS)
-                                        )
+                                        ),
+                                        id = "1"
                                     ),
                                     Exercise(
                                         name = "Run",
                                         listOf(
                                             Metric(KpiType.DISTANCE, "", KpiUnit.KM),
                                             Metric(KpiType.DURATION, "", KpiUnit.MIN)
-                                        )
+                                        ),
+                                        id = "2"
                                     )
                                 )
                             ),

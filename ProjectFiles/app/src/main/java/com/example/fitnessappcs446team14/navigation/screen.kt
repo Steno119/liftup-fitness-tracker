@@ -25,4 +25,7 @@ sealed class Screen(val route: String) {
     data object CreateTemplate : Screen("createTemplate/{uid}") {
         fun createRoute(uid: String) = "createTemplate/$uid"
     }
+    data object CreateExercise : Screen("createExercise/{uid}") {
+        fun createRoute(uid: String) = "createExercise/$uid"
+    }
 }

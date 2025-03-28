@@ -11,6 +11,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.fitnessappcs446team14.domain.viewModel.AddFriendsViewModel
 import com.example.fitnessappcs446team14.domain.viewModel.AddWorkoutViewModel
 import com.example.fitnessappcs446team14.domain.viewModel.CalendarViewModel
+import com.example.fitnessappcs446team14.domain.viewModel.CreateExerciseViewModel
 import com.example.fitnessappcs446team14.domain.viewModel.CreateTemplateViewModel
 import com.example.fitnessappcs446team14.domain.viewModel.DetailsViewModel
 import com.example.fitnessappcs446team14.domain.viewModel.HomeViewModel
@@ -31,6 +32,7 @@ import com.example.fitnessappcs446team14.domain.viewModel.ViewProfileViewModel
 import com.example.fitnessappcs446team14.ui.pages.addFriends.AddFriendsScreen
 import com.example.fitnessappcs446team14.ui.pages.addWorkout.AddWorkoutScreen
 import com.example.fitnessappcs446team14.ui.pages.calendar.CalendarScreen
+import com.example.fitnessappcs446team14.ui.pages.createExercise.CreateExerciseScreen
 import com.example.fitnessappcs446team14.ui.pages.createTemplate.CreateTemplateScreen
 import com.example.fitnessappcs446team14.ui.pages.details.DetailsScreen
 import com.example.fitnessappcs446team14.ui.pages.feed.FeedScreen
@@ -208,6 +210,17 @@ fun AppNavigation(
                 templateId = uid,
                 uiState = createTemplateUiState,
                 onEvent = createTemplateViewModel::onCreateTemplateEvent
+            )
+        }
+        composable(Screen.CreateExercise.route) { backStackEntry ->
+            val uid = backStackEntry.arguments?.getString("uid") ?: "DefaultID"
+            val createExerciseViewModel: CreateExerciseViewModel = hiltViewModel()
+            val createExerciseUiState by createExerciseViewModel.uiState.collectAsState()
+            CreateExerciseScreen(
+                navController = navController,
+                exerciseId = uid,
+                uiState = createExerciseUiState,
+                onEvent = createExerciseViewModel::onCreateExerciseEvent
             )
         }
     }

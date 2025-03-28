@@ -83,7 +83,8 @@ class CreateTemplateViewModel @Inject constructor(
                                         Metric(KpiType.REPS, "", KpiUnit.REPS),
                                         Metric(KpiType.WEIGHT, "", KpiUnit.LBS),
                                         Metric(KpiType.SETS, "", KpiUnit.SETS)
-                                    )
+                                    ),
+                                    id = "0"
                                 ),
                                 Exercise(
                                     name = "Deadlifts",
@@ -91,14 +92,16 @@ class CreateTemplateViewModel @Inject constructor(
                                         Metric(KpiType.REPS, "", KpiUnit.REPS),
                                         Metric(KpiType.WEIGHT, "", KpiUnit.LBS),
                                         Metric(KpiType.SETS, "", KpiUnit.SETS)
-                                    )
+                                    ),
+                                    id = "1"
                                 ),
                                 Exercise(
                                     name = "Run",
                                     listOf(
                                         Metric(KpiType.DISTANCE, "", KpiUnit.KM),
                                         Metric(KpiType.DURATION, "", KpiUnit.MIN)
-                                    )
+                                    ),
+                                    id = "2"
                                 )
                             )
                         )
@@ -137,6 +140,106 @@ class CreateTemplateViewModel @Inject constructor(
                     //     return@launch
                     // }
                 }
+            }
+            is CreateTemplateEvent.GetExercises -> {
+                // TODO: Implement get exercises
+                // viewModelScope.launch {
+                //     val response = workoutUseCases.getExercises()
+                //     if (response.data == null) {
+                //         showSnackbar(
+                //             type = SnackbarType.ERROR,
+                //             message = response.message?: "Failed to retrieve exercises"
+                //         )
+                //         return@launch
+                //     }
+                //     _uiState.value = DetailsUIState(
+                //         exercises = response.data
+                //     )
+                // }
+                // For now, just send back fake data
+                viewModelScope.launch {
+                    _uiState.update {
+                        it.copy(
+                            exercises = listOf(
+                                Exercise(
+                                    name = "Bench Press",
+                                    kpis = listOf(
+                                        Metric(
+                                            name = KpiType.SETS,
+                                            value = "",
+                                            unit = KpiUnit.SETS
+                                        ),
+                                        Metric(
+                                            name = KpiType.REPS,
+                                            value = "",
+                                            unit = KpiUnit.REPS
+                                        ),
+                                        Metric(
+                                            name = KpiType.WEIGHT,
+                                            value = "",
+                                            unit = KpiUnit.KG
+                                        )
+                                    ),
+                                    id = "1"
+                                ),
+                                Exercise(
+                                    name = "Squat",
+                                    kpis = listOf(
+                                        Metric(
+                                            name = KpiType.SETS,
+                                            value = "",
+                                            unit = KpiUnit.SETS
+                                        ),
+                                        Metric(
+                                            name = KpiType.REPS,
+                                            value = "",
+                                            unit = KpiUnit.REPS
+                                        ),
+                                        Metric(
+                                            name = KpiType.WEIGHT,
+                                            value = "",
+                                            unit = KpiUnit.KG
+                                        )
+                                    ),
+                                    id = "2"
+                                ),
+                                Exercise(
+                                    name = "Deadlift",
+                                    kpis = listOf(
+                                        Metric(
+                                            name = KpiType.SETS,
+                                            value = "",
+                                            unit = KpiUnit.SETS
+                                        ),
+                                        Metric(
+                                            name = KpiType.REPS,
+                                            value = "",
+                                            unit = KpiUnit.REPS
+                                        ),
+                                        Metric(
+                                            name = KpiType.WEIGHT,
+                                            value = "",
+                                            unit = KpiUnit.KG
+                                        )
+                                    ),
+                                    id = "3"
+                                )
+                            )
+                        )
+                    }
+                    println("Got exercises")
+                    println(_uiState.value.exercises)
+                }
+            }
+            is CreateTemplateEvent.CreateExercises -> {
+                // At this point, we don't have a backend to create exercises with, so we'll just show a success Snackbar
+                // TODO: Implement create exercises
+                showSnackbar(
+                    type = SnackbarType.SUCCESS,
+                    message = "Exercise created successfully",
+                )
+
+                createTemplateEvent.moveToCreateExercise("0")
             }
         }
     }
