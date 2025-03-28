@@ -11,44 +11,44 @@ data class WorkoutItem(
     val exercises: List<Exercise> = emptyList()
 )
 
-// An enum of kpi types with display strings
-enum class KpiType(val displayString: String) {
-    NA("N/A"),
-    SETS("Sets"),
-    REPS("Reps"),
-    WEIGHT("Weight"),
-    DURATION("Duration"),
-    DISTANCE("Distance"),
-    PACE("Pace"),
-    REST("Rest"),
-    CALORIES("Calories");
-
-    fun toDisplayString(): String = displayString
-}
-
-
 enum class KpiUnit(val displayString: String) {
     NA("N/A"),
-    SETS("Sets"),
-    REPS("Reps"),
+    SETS("sets"),
+    REPS("reps"),
     KG("kg"),
     LBS("lbs"),
-    MIN("min"),
-    SEC("sec"),
-    M("m"),
-    KM("km"),
-    MI("mi"),
-    MPH("mph"),
-    KPH("kph"),
-    CAL("cal");
+    SEC("seconds"),
+    MIN("minutes"),
+    HOUR("hours"),
+    M("meters"),
+    KM("kilometers"),
+    MI("miles"),
+    MIN_PER_KM("min/km"),
+    MIN_PER_MI("min/mile"),
+    CAL("kcal");
 
     fun toDisplayString(): String = displayString
 }
 
+// An enum of kpi types with display strings
+enum class KpiType(val displayString: String, val units: List<KpiUnit>) {
+    NA("N/A", listOf(KpiUnit.NA)),
+    SETS("Sets", listOf(KpiUnit.SETS)),
+    REPS("Reps", listOf(KpiUnit.REPS)),
+    WEIGHT("Weight", listOf(KpiUnit.KG, KpiUnit.LBS)),
+    DURATION("Duration", listOf(KpiUnit.SEC, KpiUnit.MIN, KpiUnit.HOUR)),
+    DISTANCE("Distance", listOf(KpiUnit.M, KpiUnit.KM, KpiUnit.MI)),
+    PACE("Pace", listOf(KpiUnit.MIN_PER_KM, KpiUnit.MIN_PER_MI)),
+    REST("Rest", listOf(KpiUnit.SEC, KpiUnit.MIN)),
+    CALORIES("Calories", listOf(KpiUnit.CAL));
+
+    fun toDisplayString(): String = displayString
+}
 
 data class Exercise(
     val name: String,
-    val kpis: List<Metric>
+    val kpis: List<Metric>,
+    val id: String
 )
 
 // A data class representing a metric
@@ -56,4 +56,10 @@ data class Metric(
     val name: KpiType,
     val value: String,
     val unit: KpiUnit
-)
+) {
+    init {
+        require(unit in name.units) {
+            "Invalid unit '${unit.displayString}' for KPI type '${name.displayString}'. Allowed units: ${name.units}"
+        }
+    }
+}

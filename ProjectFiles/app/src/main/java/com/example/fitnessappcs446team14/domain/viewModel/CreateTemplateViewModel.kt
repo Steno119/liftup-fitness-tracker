@@ -68,47 +68,67 @@ class CreateTemplateViewModel @Inject constructor(
                     // )
 
                     // For now, just return a fake template
-                    _uiState.value = CreateTemplateUIState(
-                        currentTemplate = WorkoutItem(
-                            id = "0",
-                            yearMonth = "2025-03",
-                            day = 30,
-                            startTime = "9:00 AM",
-                            endTime = "10:00 AM",
-                            workoutName = "Legs",
-                            exercises = listOf(
-                                Exercise(
-                                    name = "Squats",
-                                    listOf(
-                                        Metric(KpiType.REPS, "", KpiUnit.REPS),
-                                        Metric(KpiType.WEIGHT, "", KpiUnit.LBS),
-                                        Metric(KpiType.SETS, "", KpiUnit.SETS)
-                                    )
-                                ),
-                                Exercise(
-                                    name = "Deadlifts",
-                                    listOf(
-                                        Metric(KpiType.REPS, "", KpiUnit.REPS),
-                                        Metric(KpiType.WEIGHT, "", KpiUnit.LBS),
-                                        Metric(KpiType.SETS, "", KpiUnit.SETS)
-                                    )
-                                ),
-                                Exercise(
-                                    name = "Run",
-                                    listOf(
-                                        Metric(KpiType.DISTANCE, "", KpiUnit.KM),
-                                        Metric(KpiType.DURATION, "", KpiUnit.MIN)
+                    _uiState.update {
+                        it.copy(
+                            currentTemplate = WorkoutItem(
+                                id = "0",
+                                yearMonth = "2025-03",
+                                day = 30,
+                                startTime = "9:00 AM",
+                                endTime = "10:00 AM",
+                                workoutName = "Legs",
+                                exercises = listOf(
+                                    Exercise(
+                                        name = "Squats",
+                                        listOf(
+                                            Metric(KpiType.REPS, "", KpiUnit.REPS),
+                                            Metric(KpiType.WEIGHT, "", KpiUnit.LBS),
+                                            Metric(KpiType.SETS, "", KpiUnit.SETS)
+                                        ),
+                                        id = "0"
+                                    ),
+                                    Exercise(
+                                        name = "Deadlifts",
+                                        listOf(
+                                            Metric(KpiType.REPS, "", KpiUnit.REPS),
+                                            Metric(KpiType.WEIGHT, "", KpiUnit.LBS),
+                                            Metric(KpiType.SETS, "", KpiUnit.SETS)
+                                        ),
+                                        id = "1"
+                                    ),
+                                    Exercise(
+                                        name = "Run",
+                                        listOf(
+                                            Metric(KpiType.DISTANCE, "", KpiUnit.KM),
+                                            Metric(KpiType.DURATION, "", KpiUnit.MIN)
+                                        ),
+                                        id = "2"
                                     )
                                 )
                             )
                         )
-                    )
+                    }
                 }
             }
             is CreateTemplateEvent.EditTemplate -> {
-                _uiState.value = CreateTemplateUIState(
-                    currentTemplate = createTemplateEvent.template
-                )
+                viewModelScope.launch { // TODO: Implement edit template
+                    // val response = workoutUseCases.updateWorkoutById(
+                    //     workout = detailsEvent.workout
+                    // )
+                    // if (response.data != true) {
+                    //     showSnackbar(
+                    //         type = SnackbarType.ERROR,
+                    //         message = response.message?: "Failed to save workout"
+                    //     )
+                    //     return@launch
+                    // }
+                    _uiState.update {
+                        it.copy(
+                            currentTemplate = createTemplateEvent.template
+                        )
+                    }
+                }
+
             }
             is CreateTemplateEvent.DeleteTemplate -> {
                 viewModelScope.launch { // TODO: Implement delete template
@@ -137,6 +157,106 @@ class CreateTemplateViewModel @Inject constructor(
                     //     return@launch
                     // }
                 }
+            }
+            is CreateTemplateEvent.GetExercises -> {
+                // TODO: Implement get exercises
+                // viewModelScope.launch {
+                //     val response = workoutUseCases.getExercises()
+                //     if (response.data == null) {
+                //         showSnackbar(
+                //             type = SnackbarType.ERROR,
+                //             message = response.message?: "Failed to retrieve exercises"
+                //         )
+                //         return@launch
+                //     }
+                //     _uiState.value = DetailsUIState(
+                //         exercises = response.data
+                //     )
+                // }
+                // For now, just send back fake data
+                viewModelScope.launch {
+                    _uiState.update {
+                        it.copy(
+                            exercises = listOf(
+                                Exercise(
+                                    name = "Bench Press2",
+                                    kpis = listOf(
+                                        Metric(
+                                            name = KpiType.SETS,
+                                            value = "",
+                                            unit = KpiUnit.SETS
+                                        ),
+                                        Metric(
+                                            name = KpiType.REPS,
+                                            value = "",
+                                            unit = KpiUnit.REPS
+                                        ),
+                                        Metric(
+                                            name = KpiType.WEIGHT,
+                                            value = "",
+                                            unit = KpiUnit.KG
+                                        )
+                                    ),
+                                    id = "1"
+                                ),
+                                Exercise(
+                                    name = "Squat2",
+                                    kpis = listOf(
+                                        Metric(
+                                            name = KpiType.SETS,
+                                            value = "",
+                                            unit = KpiUnit.SETS
+                                        ),
+                                        Metric(
+                                            name = KpiType.REPS,
+                                            value = "",
+                                            unit = KpiUnit.REPS
+                                        ),
+                                        Metric(
+                                            name = KpiType.WEIGHT,
+                                            value = "",
+                                            unit = KpiUnit.KG
+                                        )
+                                    ),
+                                    id = "2"
+                                ),
+                                Exercise(
+                                    name = "Deadlift2",
+                                    kpis = listOf(
+                                        Metric(
+                                            name = KpiType.SETS,
+                                            value = "",
+                                            unit = KpiUnit.SETS
+                                        ),
+                                        Metric(
+                                            name = KpiType.REPS,
+                                            value = "",
+                                            unit = KpiUnit.REPS
+                                        ),
+                                        Metric(
+                                            name = KpiType.WEIGHT,
+                                            value = "",
+                                            unit = KpiUnit.KG
+                                        )
+                                    ),
+                                    id = "3"
+                                )
+                            )
+                        )
+                    }
+                    println("Got exercises")
+                    println(_uiState.value.exercises)
+                }
+            }
+            is CreateTemplateEvent.CreateExercises -> {
+                // At this point, we don't have a backend to create exercises with, so we'll just show a success Snackbar
+                // TODO: Implement create exercises
+                showSnackbar(
+                    type = SnackbarType.SUCCESS,
+                    message = "Exercise created successfully",
+                )
+
+                createTemplateEvent.moveToCreateExercise("0")
             }
         }
     }
