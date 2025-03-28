@@ -42,6 +42,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import com.example.fitnessappcs446team14.ui.components.BottomNavigationBar
 import androidx.navigation.NavHostController
+import com.example.fitnessappcs446team14.common.CurrentTime
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -58,7 +59,7 @@ fun CalendarScreen(
     // Use the current month from the uiState directly (it's already in the "yyyy/MM" format)
     val currentMonthFormatted = uiState.currentMonth.ifEmpty {
         // If the currentMonth is empty, use the current month in "yyyy/MM" format
-        SimpleDateFormat("yyyy/MM", Locale.US).format(Date())
+        CurrentTime().yearMonth
     }
 
     // Extract the current year and month index from the formatted string

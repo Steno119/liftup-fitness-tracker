@@ -68,7 +68,7 @@ class DetailsViewModel @Inject constructor(
             }
             is DetailsEvent.DeleteWorkout -> {
                 viewModelScope.launch {
-                    val deleteWorkoutResponse = workoutUseCases.deleteWorkoutByIdUC(
+                    val deleteWorkoutResponse = workoutUseCases.deleteWorkoutById(
                         id = detailsEvent.workoutId
                     )
                     if (deleteWorkoutResponse is Resource.Error) {

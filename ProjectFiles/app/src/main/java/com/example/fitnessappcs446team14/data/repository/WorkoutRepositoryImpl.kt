@@ -5,6 +5,8 @@ import com.example.fitnessappcs446team14.data.remote.api.addWorkout.AddWorkoutRe
 import com.example.fitnessappcs446team14.data.remote.api.addWorkout.AddWorkoutResponse
 import com.example.fitnessappcs446team14.data.remote.api.deleteWorkoutById.DeleteWorkoutByIdRequest
 import com.example.fitnessappcs446team14.data.remote.api.deleteWorkoutById.DeleteWorkoutByIdResponse
+import com.example.fitnessappcs446team14.data.remote.api.getNextWorkout.GetNextWorkoutRequest
+import com.example.fitnessappcs446team14.data.remote.api.getNextWorkout.GetNextWorkoutResponse
 import com.example.fitnessappcs446team14.data.remote.api.getWorkoutById.GetWorkoutByIdRequest
 import com.example.fitnessappcs446team14.data.remote.api.getWorkoutById.GetWorkoutByIdResponse
 import com.example.fitnessappcs446team14.data.remote.api.getWorkoutByMonth.GetWorkoutByMonthRequest
@@ -72,5 +74,13 @@ class WorkoutRepositoryImpl @Inject constructor(
             workoutApi.deleteWorkoutById(req)
         }
         return apiPostReq(apiPostReqFunc, deleteWorkoutByIdRequest)
+    }
+
+    override suspend fun getNextWorkout(): Resource<GetNextWorkoutResponse> {
+        val getNextWorkoutRequest = GetNextWorkoutRequest()
+        val apiPostReqFunc: ApiPostReqFunc<GetNextWorkoutRequest, GetNextWorkoutResponse> = { req ->
+            workoutApi.getNextWorkout(req)
+        }
+        return apiPostReq(apiPostReqFunc, getNextWorkoutRequest)
     }
 }

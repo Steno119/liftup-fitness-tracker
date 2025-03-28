@@ -2,6 +2,7 @@ package com.example.fitnessappcs446team14.domain.useCase
 
 import com.example.fitnessappcs446team14.domain.useCase.workoutUC.AddWorkoutUC
 import com.example.fitnessappcs446team14.domain.useCase.workoutUC.DeleteWorkoutByIdUC
+import com.example.fitnessappcs446team14.domain.useCase.workoutUC.GetNextWorkoutUC
 import com.example.fitnessappcs446team14.domain.useCase.workoutUC.GetWorkoutByDayUC
 import com.example.fitnessappcs446team14.domain.useCase.workoutUC.GetWorkoutByIdUC
 import com.example.fitnessappcs446team14.domain.useCase.workoutUC.GetWorkoutByMonthUC
@@ -13,5 +14,6 @@ data class WorkoutUseCases(
     val getWorkoutById: GetWorkoutByIdUC,
     val getWorkoutByMonth: GetWorkoutByMonthUC,
     val updateWorkoutById: UpdateWorkoutByIdUC,
-    val deleteWorkoutByIdUC: DeleteWorkoutByIdUC
+    val deleteWorkoutById: DeleteWorkoutByIdUC,
+    val getNextWorkout: GetNextWorkoutUC
 )

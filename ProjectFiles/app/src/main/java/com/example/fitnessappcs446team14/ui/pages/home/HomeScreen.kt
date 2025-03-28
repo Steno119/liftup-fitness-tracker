@@ -14,12 +14,9 @@ import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
-import androidx.compose.material3.R
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -155,7 +152,7 @@ fun HomeScreen(
                         Text("Next Workout", fontSize = 20.sp, fontWeight = FontWeight.Bold)
                         Spacer(modifier = Modifier.height(4.dp))
                         Text("Workout Name: ${workout.workoutName}")
-                        Text("Date: ${workout.yearMonth}-${workout.day}")
+                        Text("Date: ${workout.yearMonth}/${workout.day}")
                         Text("Time: ${workout.startTime} - ${workout.endTime}")
                     }
                 }

@@ -2,6 +2,7 @@ package com.example.fitnessappcs446team14.domain.viewModel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.fitnessappcs446team14.common.CurrentTime
 import com.example.fitnessappcs446team14.domain.useCase.WorkoutUseCases
 import com.example.fitnessappcs446team14.types.SnackbarState
 import com.example.fitnessappcs446team14.types.SnackbarType
@@ -13,9 +14,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import javax.inject.Inject
 import kotlinx.coroutines.launch
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 @HiltViewModel
 class ViewOthersWorkoutViewModel @Inject constructor(
@@ -68,12 +66,13 @@ class ViewOthersWorkoutViewModel @Inject constructor(
             }
             is ViewOthersWorkoutEvent.AddWorkoutToSelf -> {
                 viewModelScope.launch {
+                    val currentTime = CurrentTime()
                     val workoutToCopy = uiState.value.workout?.copy(
                         id = "",
-                        yearMonth = SimpleDateFormat("yyyy/MM", Locale.US).format(Date()),
-                        day = SimpleDateFormat("dd", Locale.US).format(Date()).toInt(),
-                        startTime = SimpleDateFormat("hh:mm a", Locale.US).format(Date().time),
-                        endTime = SimpleDateFormat("hh:mm a", Locale.US).format(Date().time + 3600000)
+                        yearMonth = currentTime.yearMonth,
+                        day = currentTime.day,
+                        startTime = currentTime.time,
+                        endTime = currentTime.oneHourLater,
                     )
                     if (workoutToCopy == null) {
                         showSnackbar(
