@@ -32,5 +32,5 @@ date,Nicholas,Stone,Justin,Dom,Ronaz,Franklin,task
 2025-03-26, 0, 7, 0, 0, 0, 0, Connect friends/community features with new credential/auth format
 2025-03-26, 7, 0, 0, 0, 0, 0, Made changes to home page and added feature to create workout templates
 2025-03-27, 0, 6, 0, 0, 0, 0, Implement error handling for friends features + update feed page + partially connect home page
-2025-03-27, 6, 0, 0, 3, 0, 0, Changed app name, added public toggle for workouts, and created UI for exercise templates and KPI overhaul (including pair-programming with Dom + Nick)
+2025-03-27, 6, 0, 0, 3, 0, 0, Changed app name + added public toggle for workouts + and created UI for exercise templates and KPI overhaul (including pair-programming with Dom + Nick)
 2025-03-28, 1, 0, 0, 0, 0, 0, Finalized PRs and made minor bug fixes
