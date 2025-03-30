@@ -10,11 +10,8 @@ import com.example.fitnessappcs446team14.types.KpiUnit
 import com.example.fitnessappcs446team14.types.Metric
 import com.example.fitnessappcs446team14.types.SnackbarState
 import com.example.fitnessappcs446team14.types.SnackbarType
-import com.example.fitnessappcs446team14.types.WorkoutItem
 import com.example.fitnessappcs446team14.ui.pages.createTemplate.userActions.CreateTemplateEvent
 import com.example.fitnessappcs446team14.ui.pages.createTemplate.userActions.CreateTemplateUIState
-import com.example.fitnessappcs446team14.ui.pages.details.userActions.DetailsEvent
-import com.example.fitnessappcs446team14.ui.pages.details.userActions.DetailsUIState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -24,7 +21,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class CreateTemplateViewModel @Inject constructor(
-//    private val workoutUseCases: WorkoutUseCases
+    private val workoutUseCases: WorkoutUseCases
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(CreateTemplateUIState())
@@ -52,76 +49,27 @@ class CreateTemplateViewModel @Inject constructor(
                 }
             }
             is CreateTemplateEvent.GetTemplate -> {
-                viewModelScope.launch { // TODO: Implement get template
-                    // val response = workoutUseCases.getWorkoutById(
-                    //     id = detailsEvent.workoutId
-                    // )
-                    // if (response.data == null) {
-                    //     showSnackbar(
-                    //         type = SnackbarType.ERROR,
-                    //         message = response.message?: "Failed to retrieve workout details"
-                    //     )
-                    //     return@launch
-                    // }
-                    // _uiState.value = DetailsUIState(
-                    //     currentWorkout = response.data
-                    // )
-
-                    // For now, just return a fake template
+                viewModelScope.launch {
+                     val response = workoutUseCases.getWorkoutById(
+                         id = createTemplateEvent.templateId,
+                         isTemplate = true
+                     )
+                     if (response.data == null) {
+                         showSnackbar(
+                             type = SnackbarType.ERROR,
+                             message = response.message?: "Failed to retrieve template details"
+                         )
+                         return@launch
+                     }
                     _uiState.update {
                         it.copy(
-                            currentTemplate = WorkoutItem(
-                                id = "0",
-                                yearMonth = "2025-03",
-                                day = 30,
-                                startTime = "9:00 AM",
-                                endTime = "10:00 AM",
-                                workoutName = "Legs",
-                                exercises = listOf(
-                                    Exercise(
-                                        name = "Squats",
-                                        listOf(
-                                            Metric(KpiType.REPS, "", KpiUnit.REPS),
-                                            Metric(KpiType.WEIGHT, "", KpiUnit.LBS),
-                                            Metric(KpiType.SETS, "", KpiUnit.SETS)
-                                        ),
-                                        id = "0"
-                                    ),
-                                    Exercise(
-                                        name = "Deadlifts",
-                                        listOf(
-                                            Metric(KpiType.REPS, "", KpiUnit.REPS),
-                                            Metric(KpiType.WEIGHT, "", KpiUnit.LBS),
-                                            Metric(KpiType.SETS, "", KpiUnit.SETS)
-                                        ),
-                                        id = "1"
-                                    ),
-                                    Exercise(
-                                        name = "Run",
-                                        listOf(
-                                            Metric(KpiType.DISTANCE, "", KpiUnit.KM),
-                                            Metric(KpiType.DURATION, "", KpiUnit.MIN)
-                                        ),
-                                        id = "2"
-                                    )
-                                )
-                            )
+                            currentTemplate = response.data
                         )
                     }
                 }
             }
             is CreateTemplateEvent.EditTemplate -> {
-                viewModelScope.launch { // TODO: Implement edit template
-                    // val response = workoutUseCases.updateWorkoutById(
-                    //     workout = detailsEvent.workout
-                    // )
-                    // if (response.data != true) {
-                    //     showSnackbar(
-                    //         type = SnackbarType.ERROR,
-                    //         message = response.message?: "Failed to save workout"
-                    //     )
-                    //     return@launch
-                    // }
+                viewModelScope.launch {
                     _uiState.update {
                         it.copy(
                             currentTemplate = createTemplateEvent.template
@@ -131,31 +79,35 @@ class CreateTemplateViewModel @Inject constructor(
 
             }
             is CreateTemplateEvent.DeleteTemplate -> {
-                viewModelScope.launch { // TODO: Implement delete template
-                    // val deleteWorkoutResponse = workoutUseCases.deleteWorkoutByIdUC(
-                    //     id = detailsEvent.workoutId
-                    // )
-                    // if (deleteWorkoutResponse is Resource.Error) {
-                    //     showSnackbar(
-                    //         type = SnackbarType.ERROR,
-                    //         message = deleteWorkoutResponse.message?: "Failed to remove workout"
-                    //     )
-                    //     return@launch
-                    // }
+                viewModelScope.launch {
+                     val deleteWorkoutResponse = workoutUseCases.deleteWorkoutById(
+                         id = createTemplateEvent.templateId,
+                         isTemplate = true,
+                     )
+                     if (deleteWorkoutResponse is Resource.Error) {
+                         showSnackbar(
+                             type = SnackbarType.ERROR,
+                             message = deleteWorkoutResponse.message?: "Failed to remove template"
+                         )
+                         return@launch
+                     }
+                    createTemplateEvent.navigate()
                 }
             }
             is CreateTemplateEvent.SaveTemplate -> {
-                viewModelScope.launch { // TODO: Implement save template
-                    // val response = workoutUseCases.updateWorkoutById(
-                    //     workout = detailsEvent.workout
-                    // )
-                    // if (response.data != true) {
-                    //     showSnackbar(
-                    //         type = SnackbarType.ERROR,
-                    //         message = response.message?: "Failed to save workout"
-                    //     )
-                    //     return@launch
-                    // }
+                viewModelScope.launch {
+                     val response = workoutUseCases.updateWorkoutById(
+                         workout = createTemplateEvent.template,
+                         isTemplate = true
+                     )
+                     if (response.data != true) {
+                         showSnackbar(
+                             type = SnackbarType.ERROR,
+                             message = response.message?: "Failed to save workout template"
+                         )
+                         return@launch
+                     }
+                    createTemplateEvent.navigate()
                 }
             }
             is CreateTemplateEvent.GetExercises -> {

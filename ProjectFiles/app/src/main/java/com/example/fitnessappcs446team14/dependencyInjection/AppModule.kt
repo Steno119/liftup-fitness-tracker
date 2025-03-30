@@ -35,6 +35,7 @@ import com.example.fitnessappcs446team14.domain.useCase.friendsUC.GetFriendsUC
 import com.example.fitnessappcs446team14.domain.useCase.friendsUC.SearchUsersUC
 import com.example.fitnessappcs446team14.domain.useCase.friendsUC.UpdateFriendRequestUC
 import com.example.fitnessappcs446team14.domain.useCase.workoutUC.GetNextWorkoutUC
+import com.example.fitnessappcs446team14.domain.useCase.workoutUC.GetWorkoutTemplatesUC
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -100,7 +101,8 @@ object AppModule {
             getWorkoutByMonth = GetWorkoutByMonthUC(workoutRepository),
             getWorkoutByDay = GetWorkoutByDayUC(workoutRepository),
             deleteWorkoutById = DeleteWorkoutByIdUC(workoutRepository),
-            getNextWorkout = GetNextWorkoutUC(workoutRepository)
+            getNextWorkout = GetNextWorkoutUC(workoutRepository),
+            getWorkoutTemplates = GetWorkoutTemplatesUC(workoutRepository),
         )
     }
 
