@@ -20,7 +20,7 @@ date,Nicholas,Stone,Justin,Dom,Ronaz,Franklin,task
 2025-03-05, 0, 0, 0, 0, 4, 0, Architecture restructure + PR reviews
 2025-03-04, 0, 12, 2, 0, 0, 0, Connect Front-end functionality to Back-end
 2025-03-11, 0.5, 0.5, 0, 0, 0.5, 0, Team meeting for Demo 3
-2025-03-12, 0, 0, 0, 0, 1.5, 0, QA Testing for Demo 3
+2025-03-12, 0, 0, 0, 1.5, 0, 0, QA Testing for Demo 3
 2025-03-12, 0, 1, 0, 0, 0, 0, Cleaning up some code
 2025-03-14, 0, 0, 6, 0, 0, 0, Create server functionality for adding friends and getting scrollable feed data for a user
 2025-03-18, 0, 0, 0, 0, 7, 0, Added token functionality to frontend and backend
