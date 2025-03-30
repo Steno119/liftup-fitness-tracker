@@ -34,10 +34,18 @@ fun ViewFriendsScreen(
     uiState: ViewFriendsUIState,
     onEvent: (ViewFriendsEvent) -> Unit
 ) {
+    val snackbarHostState = remember { SnackbarHostState() }
+
     // Fetch friends & check friend requests on load
     LaunchedEffect(Unit) {
         onEvent(ViewFriendsEvent.GetFriends)
         onEvent(ViewFriendsEvent.CheckFriendRequests)
+    }
+    LaunchedEffect(uiState.snackbarState) {
+        if (uiState.snackbarState.showMessage) {
+            snackbarHostState.showSnackbar(uiState.snackbarState.message)
+            onEvent(ViewFriendsEvent.DismissSnackbar)
+        }
     }
 
     Scaffold(
@@ -66,6 +74,7 @@ fun ViewFriendsScreen(
                 }
             )
         },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         content = { paddingValues ->
             val scrollState = rememberLazyListState()
             val isAtBottom = remember { derivedStateOf {

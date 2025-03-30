@@ -3,21 +3,25 @@ package com.example.fitnessappcs446team14.types
 import androidx.compose.ui.graphics.Color
 
 data class Friend(
-    val name: String,
-    val uid: String
+    val name: String = "",
+    val uid: String = "",
 )
 
 data class SearchedUser(
-    val name: String,
-    val uid: String,
-    val isFriend: Boolean,
-    val isRequested: Boolean
+    val name: String = "",
+    val uid: String = "",
+    val isFriend: Boolean = false,
+    val isRequested: Boolean = false,
 )
 
 data class RequestedFriend(
-    val name: String,
-    val uid: String
+    val name: String = "",
+    val uid: String = "",
 )
+
+enum class FriendRequestAction {
+    SEND, UNSEND, ACCEPT, DECLINE, REMOVE
+}
 
 fun nameToColor(name: String): Color {
     val hash = name.fold(0) { acc, char -> acc * 31 + char.code } // Simple hash function

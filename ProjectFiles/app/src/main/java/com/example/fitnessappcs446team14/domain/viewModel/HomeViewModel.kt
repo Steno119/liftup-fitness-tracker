@@ -1,25 +1,26 @@
 package com.example.fitnessappcs446team14.domain.viewModel
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.fitnessappcs446team14.domain.useCase.FriendsUseCases
 import com.example.fitnessappcs446team14.domain.useCase.WorkoutUseCases
-import com.example.fitnessappcs446team14.navigation.Screen
 import com.example.fitnessappcs446team14.types.KpiItem
 import com.example.fitnessappcs446team14.types.SnackbarState
 import com.example.fitnessappcs446team14.types.SnackbarType
-import com.example.fitnessappcs446team14.types.WorkoutItem
-import com.example.fitnessappcs446team14.ui.pages.details.userActions.DetailsEvent
-import com.example.fitnessappcs446team14.ui.pages.details.userActions.DetailsUIState
 import com.example.fitnessappcs446team14.ui.pages.home.userActions.HomeEvent
 import com.example.fitnessappcs446team14.ui.pages.home.userActions.HomeUIState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
-//    private val workoutUseCases: WorkoutUseCases
+    private val workoutUseCases: WorkoutUseCases,
+    private val friendsUseCases: FriendsUseCases,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(HomeUIState())
@@ -48,31 +49,19 @@ class HomeViewModel @Inject constructor(
             }
 
             is HomeEvent.CheckValidWorkout -> {
-                // TODO: Implement this
-                // viewModelScope.launch {
-                //     val response = workoutUseCases.getWorkoutById(
-                //         id = detailsEvent.workoutId
-                //     )
-                //     if (response.data == null) {
-                //         showSnackbar(
-                //             type = SnackbarType.ERROR,
-                //             message = response.message?: "Failed to retrieve workout details"
-                //         )
-                //         return@launch
-                //     }
-                // Otherwise we check if the workout is public or not using isPublic
-                //     if (response.data.isPublic) {
-                //         moveToView(response.data.id)
-                //     } else {
-                //         showSnackbar(
-                //             type = SnackbarType.ERROR,
-                //             message = "Workout is private"
-                //         )
-                //     }
-                // }
-
-                // This is a placeholder for the above code
-                homeEvent.moveToView(homeEvent.workoutId)
+                 viewModelScope.launch {
+                     val response = workoutUseCases.getWorkoutById(
+                         id = homeEvent.workoutId
+                     )
+                     if (response.data == null) {
+                         showSnackbar(
+                             type = SnackbarType.ERROR,
+                             message = response.message ?: "Failed to retrieve workout details"
+                         )
+                         return@launch
+                     }
+                     homeEvent.moveToView(response.data.id)
+                 }
             }
 
             is HomeEvent.openSearchWorkout -> {
@@ -92,27 +81,24 @@ class HomeViewModel @Inject constructor(
             }
 
             is HomeEvent.getHasRequests -> {
-                // TODO: Implement this
-                // viewModelScope.launch {
-                //     val response = workoutUseCases.getWorkoutById(
-                //         id = detailsEvent.workoutId
-                //     )
-                //     if (response.data == null) {
-                //         showSnackbar(
-                //             type = SnackbarType.ERROR,
-                //             message = response.message?: "Failed to retrieve workout details"
-                //         )
-                //         return@launch
-                //     }
-                //     _uiState.value = DetailsUIState(
-                //         currentWorkout = response.data
-                //     )
-                // }
-                _uiState.update {
-                    it.copy(
-                        hasRequests = true
-                    )
-                }
+                 viewModelScope.launch {
+                     val response = friendsUseCases.getFriendRequests()
+                     if (response.data.isNullOrEmpty()) {
+                         // just don't show red dot if this fails
+                         Log.e("HomeViewModelTest", "case reached")
+                         _uiState.update {
+                             it.copy(
+                                 hasRequests = false
+                             )
+                         }
+                         return@launch
+                     }
+                     _uiState.update {
+                         it.copy(
+                             hasRequests = true
+                         )
+                     }
+                 }
             }
 
             is HomeEvent.getKPIs -> {
@@ -144,35 +130,16 @@ class HomeViewModel @Inject constructor(
             }
 
             is HomeEvent.getNextWorkout -> {
-                // TODO: Implement this
-                // viewModelScope.launch {
-                //     val response = workoutUseCases.getWorkoutById(
-                //         id = detailsEvent.workoutId
-                //     )
-                //     if (response.data == null) {
-                //         showSnackbar(
-                //             type = SnackbarType.ERROR,
-                //             message = response.message?: "Failed to retrieve workout details"
-                //         )
-                //         return@launch
-                //     }
-                //     _uiState.value = DetailsUIState(
-                //         nextWorkout = response.data
-                //     )
-                // }
-                _uiState.update {
-                    it.copy(
-                        nextWorkout = WorkoutItem(
-                            id = "0",
-                            yearMonth = "2025-03",
-                            day = 30,
-                            startTime = "9:00 AM",
-                            endTime = "10:00 AM",
-                            workoutName = "Legs",
-                            exercises = emptyList()
-                        )
-                    )
-                }
+                 viewModelScope.launch {
+                     val response = workoutUseCases.getNextWorkout()
+                     // don't need error checking: UI expects nullable data and handles this case
+
+                     _uiState.update {
+                         it.copy(
+                             nextWorkout = response.data
+                         )
+                     }
+                 }
             }
         }
     }

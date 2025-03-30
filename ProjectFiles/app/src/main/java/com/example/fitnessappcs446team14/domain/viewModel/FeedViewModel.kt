@@ -16,35 +16,40 @@ import javax.inject.Inject
 class FeedViewModel @Inject constructor(
     private val feedUseCases: FeedUseCases
 ): ViewModel() {
-    private val range = 50
-
+    private val range = 10
     private var startIndex = 0
 
     private val _uiState = MutableStateFlow(FeedUIState())
     val uiState: StateFlow<FeedUIState> = _uiState
 
-    init {
-        getFeed()
-    }
-
     fun onFeedEvent(feedEvent: FeedEvent) {
         when(feedEvent) {
             is FeedEvent.GetAdditionalWorkouts -> {
-                startIndex += range
                 getFeed()
+                startIndex += range
             }
         }
     }
 
     private fun getFeed() {
         viewModelScope.launch {
+            // don't call backend if we detect no more workouts
+            if (_uiState.value.maxWorkoutsReached) {
+                return@launch
+            }
+
             val response = feedUseCases.getFeed(startIndex, startIndex + range)
-            if (response.data != null) {
-                _uiState.update {
-                    it.copy(
-                        workouts = it.workouts + response.data
-                    )
-                }
+            if (response.data == null) {
+                // TODO: error handling for feed
+                return@launch
+            }
+            if (response.data.size < range) {
+                _uiState.update {  it.copy(maxWorkoutsReached = true) }
+            }
+            _uiState.update {
+                it.copy(
+                    workouts = it.workouts + response.data
+                )
             }
         }
     }

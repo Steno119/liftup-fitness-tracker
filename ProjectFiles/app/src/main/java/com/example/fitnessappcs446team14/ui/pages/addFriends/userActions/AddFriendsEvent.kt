@@ -9,4 +9,5 @@ sealed interface AddFriendsEvent {
     data class RejectFriendRequest(val uid: String): AddFriendsEvent
     data object OpenSearchBar : AddFriendsEvent
     data object CloseSearchBar : AddFriendsEvent
+    data object DismissSnackbar : AddFriendsEvent
 }

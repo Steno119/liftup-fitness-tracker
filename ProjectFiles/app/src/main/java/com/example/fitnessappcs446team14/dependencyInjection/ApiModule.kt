@@ -5,6 +5,7 @@ import com.example.fitnessappcs446team14.data.remote.interceptors.AuthIntercepto
 import com.example.fitnessappcs446team14.data.remote.interceptors.TokenResponseInterceptor
 import com.example.fitnessappcs446team14.data.remote.service.AuthApi
 import com.example.fitnessappcs446team14.data.remote.service.ProfileApi
+import com.example.fitnessappcs446team14.data.remote.service.FriendsApi
 import com.example.fitnessappcs446team14.data.remote.service.WorkoutApi
 import dagger.Module
 import dagger.Provides
@@ -30,7 +31,7 @@ object ApiModule {
 
     @Singleton
     @Provides
-    fun provideTokeResponseInterceptor(tokenManager: TokenManager): TokenResponseInterceptor {
+    fun provideTokenResponseInterceptor(tokenManager: TokenManager): TokenResponseInterceptor {
         return TokenResponseInterceptor(tokenManager)
     }
 
@@ -58,6 +59,17 @@ object ApiModule {
             .client(okHttpClient)
             .build()
             .create(WorkoutApi::class.java)
+    }
+
+    @Singleton
+    @Provides
+    fun provideFriendsApi(okHttpClient: OkHttpClient): FriendsApi {
+        return Retrofit.Builder()
+            .baseUrl(baseURL)
+            .addConverterFactory(GsonConverterFactory.create())
+            .client(okHttpClient)
+            .build()
+            .create(FriendsApi::class.java)
     }
 
     @Singleton

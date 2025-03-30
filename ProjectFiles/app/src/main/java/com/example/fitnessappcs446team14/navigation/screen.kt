@@ -22,4 +22,10 @@ sealed class Screen(val route: String) {
     data object ViewOthersWorkout : Screen("viewOthersWorkout/{uid}") {
         fun createRoute(uid: String) = "viewOthersWorkout/$uid"
     }
+    data object CreateTemplate : Screen("createTemplate/{uid}") {
+        fun createRoute(uid: String) = "createTemplate/$uid"
+    }
+    data object CreateExercise : Screen("createExercise/{uid}") {
+        fun createRoute(uid: String) = "createExercise/$uid"
+    }
 }
