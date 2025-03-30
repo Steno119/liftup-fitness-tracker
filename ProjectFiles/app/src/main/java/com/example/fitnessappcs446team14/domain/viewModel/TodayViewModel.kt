@@ -2,7 +2,6 @@ package com.example.fitnessappcs446team14.domain.viewModel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.fitnessappcs446team14.common.Constants
 import com.example.fitnessappcs446team14.domain.useCase.WorkoutUseCases
 import com.example.fitnessappcs446team14.types.SnackbarState
 import com.example.fitnessappcs446team14.types.SnackbarType
@@ -47,7 +46,6 @@ class TodayViewModel @Inject constructor(
             is TodayEvent.TodaysWorkouts -> {
                 viewModelScope.launch {
                     val response = workoutUseCases.getWorkoutByDay(
-                        user = Constants.TEST_USERNAME, // TODO: update this user
                         date =  todayEvent.today
                     )
                     if (response.data == null) {

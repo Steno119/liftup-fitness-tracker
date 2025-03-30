@@ -2,7 +2,6 @@ package com.example.fitnessappcs446team14.ui.pages.viewProfile
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.lazy.LazyColumn
@@ -17,7 +16,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -34,11 +32,19 @@ fun ViewProfileScreen(
     uid: String,
     onEvent: (ViewProfileEvent) -> Unit
 ) {
+    val snackbarHostState = remember { SnackbarHostState() }
+
     LaunchedEffect(Unit) {
         onEvent(ViewProfileEvent.GetProfile(uid))
         onEvent(ViewProfileEvent.GetKPIs(uid))
         onEvent(ViewProfileEvent.GetIsFriendOrRequested(uid))
         onEvent(ViewProfileEvent.GetWorkouts(uid))
+    }
+    LaunchedEffect(uiState.snackbarState) {
+        if (uiState.snackbarState.showMessage) {
+            snackbarHostState.showSnackbar(uiState.snackbarState.message)
+            onEvent(ViewProfileEvent.DismissSnackbar)
+        }
     }
 
     Scaffold(
@@ -51,7 +57,8 @@ fun ViewProfileScreen(
                     }
                 }
             )
-        }
+        },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { paddingValues ->
         Column(
             modifier = Modifier
@@ -82,20 +89,26 @@ fun ViewProfileScreen(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // Add Friend / Remove Friend Button
+            var showDialog by remember { mutableStateOf(false) }
+
             Button(
                 onClick = {
-                    when {
-                        uiState.isFriend -> onEvent(ViewProfileEvent.RemoveFriend(uid))   // Remove Friend
-                        uiState.isRequested -> onEvent(ViewProfileEvent.RemoveRequest(uid)) // Cancel Request
-                        else -> onEvent(ViewProfileEvent.AddFriend(uid))  // Send Friend Request
+                    if (uiState.isFriend) {
+                        showDialog = true // Show confirmation dialog
+                    } else {
+                        onEvent(
+                            when {
+                                uiState.isRequested -> ViewProfileEvent.RemoveRequest(uid)
+                                else -> ViewProfileEvent.AddFriend(uid)
+                            }
+                        )
                     }
                 },
                 colors = ButtonDefaults.buttonColors(
                     containerColor = when {
-                        uiState.isFriend -> Color.Red         // Remove Friend → Red
-                        uiState.isRequested -> Color.Gray     // Cancel Request → Gray
-                        else -> MaterialTheme.colorScheme.primary  // Add Friend → Theme Primary Color
+                        uiState.isFriend -> Color.Red
+                        uiState.isRequested -> Color.Gray
+                        else -> MaterialTheme.colorScheme.primary
                     }
                 )
             ) {
@@ -105,9 +118,34 @@ fun ViewProfileScreen(
                         uiState.isRequested -> "Cancel Request"
                         else -> "Add Friend"
                     },
-                    color = Color.White  // Ensures readability on colored backgrounds
+                    color = Color.White
                 )
             }
+
+            // Confirmation Dialog
+            if (showDialog) {
+                AlertDialog(
+                    onDismissRequest = { showDialog = false },
+                    title = { Text("Remove Friend") },
+                    text = { Text("Do you really want to remove this friend?") },
+                    confirmButton = {
+                        Button(
+                            onClick = {
+                                onEvent(ViewProfileEvent.RemoveFriend(uid))
+                                showDialog = false
+                            }
+                        ) {
+                            Text("Yes")
+                        }
+                    },
+                    dismissButton = {
+                        Button(onClick = { showDialog = false }) {
+                            Text("Cancel")
+                        }
+                    }
+                )
+            }
+
 
             Spacer(modifier = Modifier.height(16.dp))
 

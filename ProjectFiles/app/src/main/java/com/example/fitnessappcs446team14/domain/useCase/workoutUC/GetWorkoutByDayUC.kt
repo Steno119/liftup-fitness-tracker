@@ -15,17 +15,16 @@ class GetWorkoutByDayUC @Inject constructor(
 ) {
     companion object {
         const val UNEXPECTED_ERROR = Constants.NETWORK_ERROR
-        const val FAILED = "We were unable to retrieve your workouts."
+        const val FAILED = "Failed to retrieve workouts."
         const val TAG = "GetWorkoutByMonthUC"
     }
 
     suspend operator fun invoke(
-        user: String,
         date: String,
     ): Resource<List<WorkoutItem>> {
         val yearMonth = date.split("/").take(2).joinToString("/")
         val day = date.takeLast(2).toInt()
-        val result = workoutRepository.getWorkoutByMonth(user = user, yearMonth = yearMonth)
+        val result = workoutRepository.getWorkoutByMonth(yearMonth = yearMonth)
         return if (result.data != null) {
             if (result.data.success) {
                 // replace each workoutWrapper item with an actual WorkoutItem

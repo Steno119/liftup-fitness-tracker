@@ -11,7 +11,11 @@ import androidx.navigation.compose.rememberNavController
 import com.example.fitnessappcs446team14.domain.viewModel.AddFriendsViewModel
 import com.example.fitnessappcs446team14.domain.viewModel.AddWorkoutViewModel
 import com.example.fitnessappcs446team14.domain.viewModel.CalendarViewModel
+import com.example.fitnessappcs446team14.domain.viewModel.CreateExerciseViewModel
+import com.example.fitnessappcs446team14.domain.viewModel.CreateTemplateViewModel
 import com.example.fitnessappcs446team14.domain.viewModel.DetailsViewModel
+import com.example.fitnessappcs446team14.domain.viewModel.HomeViewModel
+import com.example.fitnessappcs446team14.domain.viewModel.FeedViewModel
 import com.example.fitnessappcs446team14.domain.viewModel.KpiViewModel
 import com.example.fitnessappcs446team14.ui.pages.home.HomeScreen
 import com.example.fitnessappcs446team14.ui.pages.login.LoginScreen
@@ -28,7 +32,10 @@ import com.example.fitnessappcs446team14.domain.viewModel.ViewProfileViewModel
 import com.example.fitnessappcs446team14.ui.pages.addFriends.AddFriendsScreen
 import com.example.fitnessappcs446team14.ui.pages.addWorkout.AddWorkoutScreen
 import com.example.fitnessappcs446team14.ui.pages.calendar.CalendarScreen
+import com.example.fitnessappcs446team14.ui.pages.createExercise.CreateExerciseScreen
+import com.example.fitnessappcs446team14.ui.pages.createTemplate.CreateTemplateScreen
 import com.example.fitnessappcs446team14.ui.pages.details.DetailsScreen
+import com.example.fitnessappcs446team14.ui.pages.feed.FeedScreen
 import com.example.fitnessappcs446team14.ui.pages.kpis.KpiScreen
 import com.example.fitnessappcs446team14.ui.pages.profile.ProfileScreen
 import com.example.fitnessappcs446team14.ui.pages.today.TodayScreen
@@ -79,7 +86,15 @@ fun AppNavigation(
                 onRegisterEvent = registerViewModel::onRegisterEvent
             )
         }
-        composable(Screen.Home.route) { HomeScreen(navController = navController) }
+        composable(Screen.Home.route) {
+            val homeViewModel: HomeViewModel = hiltViewModel()
+            val homeUiState by homeViewModel.uiState.collectAsState()
+            HomeScreen(
+                navController = navController,
+                uiState = homeUiState,
+                onEvent = homeViewModel::onHomeEvent
+            )
+        }
         composable(Screen.Profile.route) {
             val profileViewModel: ProfileViewModel = hiltViewModel()
             val profileUiState by profileViewModel.uiState.collectAsState()
@@ -136,6 +151,15 @@ fun AppNavigation(
                 uiState = kpiUiState
             )
         }
+        composable(Screen.Feed.route) {
+            val feedViewModel: FeedViewModel = hiltViewModel()
+            val feedUiState by feedViewModel.uiState.collectAsState()
+            FeedScreen(
+                uiState = feedUiState,
+                navController = navController,
+                onFeedEvent = feedViewModel::onFeedEvent
+            )
+        }
         composable(Screen.Friends.route) {
             val friendsViewModel: ViewFriendsViewModel = hiltViewModel()
             val friendsUiState by friendsViewModel.uiState.collectAsState()
@@ -175,6 +199,28 @@ fun AppNavigation(
                 uid = uid,
                 uiState = viewOthersWorkoutUiState,
                 onEvent = viewOthersWorkoutViewModel::onViewOthersWorkout
+            )
+        }
+        composable(Screen.CreateTemplate.route) { backStackEntry ->
+            val uid = backStackEntry.arguments?.getString("uid") ?: "DefaultID"
+            val createTemplateViewModel: CreateTemplateViewModel = hiltViewModel()
+            val createTemplateUiState by createTemplateViewModel.uiState.collectAsState()
+            CreateTemplateScreen(
+                navController = navController,
+                templateId = uid,
+                uiState = createTemplateUiState,
+                onEvent = createTemplateViewModel::onCreateTemplateEvent
+            )
+        }
+        composable(Screen.CreateExercise.route) { backStackEntry ->
+            val uid = backStackEntry.arguments?.getString("uid") ?: "DefaultID"
+            val createExerciseViewModel: CreateExerciseViewModel = hiltViewModel()
+            val createExerciseUiState by createExerciseViewModel.uiState.collectAsState()
+            CreateExerciseScreen(
+                navController = navController,
+                exerciseId = uid,
+                uiState = createExerciseUiState,
+                onEvent = createExerciseViewModel::onCreateExerciseEvent
             )
         }
     }

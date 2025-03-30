@@ -10,12 +10,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -42,10 +40,19 @@ fun AddFriendsScreen(
     onEvent: (AddFriendsEvent) -> Unit
 ) {
     var searchText by remember { mutableStateOf("") }
+    val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(Unit) {
         onEvent(AddFriendsEvent.GetFriendRequests)
     }
+
+    LaunchedEffect(uiState.snackbarState) {
+        if (uiState.snackbarState.showMessage) {
+            snackbarHostState.showSnackbar(uiState.snackbarState.message)
+            onEvent(AddFriendsEvent.DismissSnackbar)
+        }
+    }
+
 
     Scaffold(
         topBar = {
@@ -66,10 +73,11 @@ fun AddFriendsScreen(
                 }
             )
         },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         content = { paddingValues ->
             val scrollState = rememberLazyListState()
             val isAtBottom = remember { derivedStateOf {
-                scrollState.layoutInfo.visibleItemsInfo.lastOrNull()?.index == scrollState.layoutInfo.totalItemsCount - 1
+                scrollState.layoutInfo.visibleItemsInfo.lastOrNull()?.index == scrollState.layoutInfo.totalItemsCount - 1 || scrollState.layoutInfo.totalItemsCount <= 0
             } }
 
             // Track when the chevron is clicked

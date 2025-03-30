@@ -27,3 +27,11 @@ date,Nicholas,Stone,Justin,Dom,Ronaz,Franklin,task
 2025-03-18, 0, 5, 0, 0, 0, 0, Connect above functionality to backend but still WIP
 2025-03-18, 0, 0, 0, 0, 3, 0, Add feed page + test automatic login and feed page
 2025-03-24, 1, 1, 1, 0, 1, 1, Team meeting to prep for project final demo
+2025-03-24, 0, 3, 0, 0, 0, 0, Fix merge conflicts for features from previous demo
+2025-03-24, 4, 0, 0, 0, 0, 0, Fixed merge conflicts and added minor UI fixes
+2025-03-26, 0, 7, 0, 0, 0, 0, Connect friends/community features with new credential/auth format
+2025-03-26, 7, 0, 0, 0, 0, 0, Made changes to home page and added feature to create workout templates
+2025-03-27, 0, 6, 0, 0, 0, 0, Implement error handling for friends features + update feed page + partially connect home page
+2025-03-27, 6, 0, 0, 3, 0, 0, Changed app name + added public toggle for workouts + and created UI for exercise templates and KPI overhaul (including pair-programming with Dom + Nick)
+2025-03-28, 1, 0, 0, 0, 0, 0, Finalized PRs and made minor bug fixes
+2025-03-28, 0, 0, 6, 0, 0, 0, Debug and refactor backend + add exercise API

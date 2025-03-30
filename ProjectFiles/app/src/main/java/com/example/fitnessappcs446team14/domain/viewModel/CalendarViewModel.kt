@@ -2,7 +2,7 @@ package com.example.fitnessappcs446team14.domain.viewModel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.fitnessappcs446team14.common.Constants
+import com.example.fitnessappcs446team14.common.CurrentTime
 import com.example.fitnessappcs446team14.common.Resource
 import com.example.fitnessappcs446team14.ui.pages.calendar.userActions.CalendarEvent
 import com.example.fitnessappcs446team14.ui.pages.calendar.userActions.CalendarUiState
@@ -48,7 +48,6 @@ class CalendarViewModel @Inject constructor(
             is CalendarEvent.GetMonth -> {
                 viewModelScope.launch {
                     val response = workoutUseCases.getWorkoutByMonth(
-                        user = Constants.TEST_USERNAME, // TODO: update this user
                         yearMonth = calendarEvent.YearMonth
                     )
 
@@ -74,7 +73,6 @@ class CalendarViewModel @Inject constructor(
             is CalendarEvent.AddWorkoutDate -> {
                 viewModelScope.launch {
                     val addWorkoutResponse = workoutUseCases.addWorkout(
-                        user = Constants.TEST_USERNAME, // TODO: update this user
                         workout = calendarEvent.newWorkout
                     )
                     if (addWorkoutResponse.data == null) {
@@ -90,7 +88,6 @@ class CalendarViewModel @Inject constructor(
                     )
 
                     val refreshWorkoutsResponse = workoutUseCases.getWorkoutByMonth(
-                        user = Constants.TEST_USERNAME, // TODO: update this user
                         yearMonth = _uiState.value.currentMonth
                     )
                     if (refreshWorkoutsResponse.data == null) {
@@ -109,7 +106,7 @@ class CalendarViewModel @Inject constructor(
             }
             is CalendarEvent.RemoveWorkoutDate -> {
                 viewModelScope.launch {
-                    val deleteWorkoutResponse = workoutUseCases.deleteWorkoutByIdUC(
+                    val deleteWorkoutResponse = workoutUseCases.deleteWorkoutById(
                         id = calendarEvent.workout.id
                     )
                     if (deleteWorkoutResponse is Resource.Error) {
@@ -125,7 +122,6 @@ class CalendarViewModel @Inject constructor(
                     )
 
                     val refreshWorkoutsResponse = workoutUseCases.getWorkoutByMonth(
-                        user = Constants.TEST_USERNAME, // TODO: update this user
                         yearMonth = _uiState.value.currentMonth
                     )
                     if (refreshWorkoutsResponse.data == null) {
@@ -160,7 +156,6 @@ class CalendarViewModel @Inject constructor(
                     )
 
                     val refreshWorkoutsResponse = workoutUseCases.getWorkoutByMonth(
-                        user = Constants.TEST_USERNAME, // TODO: update this user
                         yearMonth = _uiState.value.currentMonth
                     )
                     if (refreshWorkoutsResponse.data == null) {
@@ -186,13 +181,39 @@ class CalendarViewModel @Inject constructor(
                     )
                 }
             }
-            is CalendarEvent.ShowEditEventDialog -> {
-                _uiState.update {
-                    it.copy(
-                        showEditEventDialog = calendarEvent.show,
-                        selectedEvent = calendarEvent.selectedEvent
+            is CalendarEvent.CopyWorkoutDate -> {
+                // Instead of using a different use case, we can just call the addWorkout use case
+                // But we want to copy the workout to a different date (being today) using LocalDate.now()
+                // We need to set the day to be today's day and the yearMonth to be the current yearMonth ("yyyy/MM")
+                val currentTime = CurrentTime()
+                val newWorkout = calendarEvent.workout.copy(
+                    yearMonth = currentTime.yearMonth,
+                    day = currentTime.day,
+                    startTime = currentTime.time,
+                    endTime = currentTime.oneHourLater,
+                )
+
+                // Call the addWorkout use case with the new workout
+                // Then navigate to the new workout
+                viewModelScope.launch {
+                    val addWorkoutResponse = workoutUseCases.addWorkout(
+                        workout = newWorkout
                     )
+                    if (addWorkoutResponse.data == null) {
+                        showSnackbar(
+                            type = SnackbarType.ERROR,
+                            message = addWorkoutResponse.message?: "Failed to create workout",
+                        )
+                        return@launch
+                    }
+                    showSnackbar(
+                        type = SnackbarType.SUCCESS,
+                        message = "Workout successfully created",
+                    )
+
+                    calendarEvent.moveToPage(addWorkoutResponse.data)
                 }
+
             }
             is CalendarEvent.ShowWorkoutList -> {
                 _uiState.update {

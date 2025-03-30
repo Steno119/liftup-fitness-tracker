@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDownward
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.ui.platform.LocalContext
@@ -41,6 +42,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import com.example.fitnessappcs446team14.ui.components.BottomNavigationBar
 import androidx.navigation.NavHostController
+import com.example.fitnessappcs446team14.common.CurrentTime
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -57,7 +59,7 @@ fun CalendarScreen(
     // Use the current month from the uiState directly (it's already in the "yyyy/MM" format)
     val currentMonthFormatted = uiState.currentMonth.ifEmpty {
         // If the currentMonth is empty, use the current month in "yyyy/MM" format
-        SimpleDateFormat("yyyy/MM", Locale.US).format(Date())
+        CurrentTime().yearMonth
     }
 
     // Extract the current year and month index from the formatted string
@@ -220,20 +222,6 @@ fun CalendarScreen(
             },
             onDismiss = { onCalendarEvent(CalendarEvent.ShowAddEventDialog(false, "")) },
             initialDate = uiState.addDate
-        )
-    }
-
-    // Edit Event Dialog
-    if (uiState.showEditEventDialog && uiState.selectedEvent != null) {
-        EditEventDialog(
-            event = uiState.selectedEvent,
-            onEventModified = { oldEvent, newEvent ->
-                onCalendarEvent(CalendarEvent.EditWorkoutDate(oldEvent, newEvent))
-            },
-            onEventDeleted = { event ->
-                onCalendarEvent(CalendarEvent.RemoveWorkoutDate(event))
-            },
-            onDismiss = { onCalendarEvent(CalendarEvent.ShowEditEventDialog(false, null)) }
         )
     }
 }
@@ -496,166 +484,6 @@ fun formatTime(hourOfDay: Int, minute: Int): String {
 }
 
 
-
-@Composable
-fun EditEventDialog(
-    event: WorkoutItem,
-    onEventModified: (WorkoutItem, WorkoutItem) -> Unit,
-    onEventDeleted: (WorkoutItem) -> Unit,
-    onDismiss: () -> Unit
-) {
-    var selectedDate by remember { mutableStateOf(event.yearMonth + "/${String.format(Locale.US, "%02d", event.day)}") }
-    var workoutName by remember { mutableStateOf(event.workoutName) }
-    var startTime by remember { mutableStateOf(event.startTime) }
-    var endTime by remember { mutableStateOf(event.endTime) }
-    var showDatePicker by remember { mutableStateOf(false) }
-    var showStartTimePicker by remember { mutableStateOf(false) }
-    var showEndTimePicker by remember { mutableStateOf(false) }
-
-    // Date Picker
-    if (showDatePicker) {
-        val calendar = Calendar.getInstance().apply {
-            time = SimpleDateFormat("yyyy/MM/dd", Locale.US).parse(selectedDate) ?: Date()
-        }
-
-        DatePickerDialog(
-            LocalContext.current,
-            { _, year, month, dayOfMonth ->
-                selectedDate = String.format(Locale.US, "%04d/%02d/%02d", year, month + 1, dayOfMonth)
-            },
-            calendar.get(Calendar.YEAR),
-            calendar.get(Calendar.MONTH),
-            calendar.get(Calendar.DAY_OF_MONTH)
-        ).show()
-        showDatePicker = false
-    }
-
-    // Start Time Picker
-    if (showStartTimePicker) {
-        val calendar = Calendar.getInstance()
-        startTime.takeIf { it.isNotEmpty() }?.let {
-            val parsedTime = SimpleDateFormat("hh:mm a", Locale.US).parse(it)
-            parsedTime?.let { calendar.time = it }
-        }
-
-        TimePickerDialog(
-            LocalContext.current,
-            { _, hourOfDay, minute -> startTime = formatTime(hourOfDay, minute) },
-            calendar.get(Calendar.HOUR_OF_DAY),
-            calendar.get(Calendar.MINUTE),
-            false
-        ).show()
-        showStartTimePicker = false
-    }
-
-    // End Time Picker
-    if (showEndTimePicker) {
-        val calendar = Calendar.getInstance()
-        endTime.takeIf { it.isNotEmpty() }?.let {
-            val parsedTime = SimpleDateFormat("hh:mm a", Locale.US).parse(it)
-            parsedTime?.let { calendar.time = it }
-        }
-
-        TimePickerDialog(
-            LocalContext.current,
-            { _, hourOfDay, minute -> endTime = formatTime(hourOfDay, minute) },
-            calendar.get(Calendar.HOUR_OF_DAY),
-            calendar.get(Calendar.MINUTE),
-            false
-        ).show()
-        showEndTimePicker = false
-    }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Edit Workout") },
-        text = {
-            Column {
-                // Date Input
-                TextField(
-                    value = selectedDate,
-                    onValueChange = { /* Read-only field */ },
-                    label = { Text("Date (yyyy/MM/dd)") },
-                    modifier = Modifier.fillMaxWidth(),
-                    readOnly = true,
-                    trailingIcon = {
-                        Button(onClick = { showDatePicker = true }) {
-                            Text("Pick Date")
-                        }
-                    }
-                )
-
-                // Workout Name Input
-                TextField(
-                    value = workoutName,
-                    onValueChange = { workoutName = it },
-                    label = { Text("Workout Name") },
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
-                )
-
-                // Start Time Input
-                TextField(
-                    value = startTime,
-                    onValueChange = { /* Read-only field */ },
-                    label = { Text("Start Time") },
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                    readOnly = true,
-                    trailingIcon = {
-                        Button(onClick = { showStartTimePicker = true }) {
-                            Text("Pick Time")
-                        }
-                    }
-                )
-
-                // End Time Input
-                TextField(
-                    value = endTime,
-                    onValueChange = { /* Read-only field */ },
-                    label = { Text("End Time") },
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                    readOnly = true,
-                    trailingIcon = {
-                        Button(onClick = { showEndTimePicker = true }) {
-                            Text("Pick Time")
-                        }
-                    }
-                )
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = {
-                val updatedEvent = event.copy(
-                    yearMonth = selectedDate.substring(0, 7),
-                    day = selectedDate.substring(8).toInt(),
-                    workoutName = workoutName,
-                    startTime = startTime,
-                    endTime = endTime
-                )
-                onEventModified(event, updatedEvent)
-                onDismiss()
-            }) {
-                Text("Update")
-            }
-        },
-        dismissButton = {
-            Row {
-                TextButton(onClick = {
-                    onEventDeleted(event)
-                    onDismiss()
-                }) {
-                    // Instead of "Cancel", show "Delete" button
-                    Icon(Icons.Filled.Delete, contentDescription = "Delete")
-                }
-                Spacer(modifier = Modifier.width(8.dp))
-                TextButton(onClick = onDismiss) {
-                    Text("Cancel")
-                }
-            }
-        }
-    )
-}
-
-
 @Composable
 fun WorkoutListDialog(
     uiState: CalendarUiState,
@@ -664,24 +492,23 @@ fun WorkoutListDialog(
     navController: NavHostController
 ) {
     val workoutItems = uiState.showWorkoutListItems
+    var workoutToDelete by remember { mutableStateOf<WorkoutItem?>(null) } // Track workout to delete
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Workout Events for the Day") },
         text = {
             val scrollState = rememberLazyListState()
-            val isAtBottom = remember { derivedStateOf {
-                scrollState.layoutInfo.visibleItemsInfo.lastOrNull()?.index == scrollState.layoutInfo.totalItemsCount - 1
-            } }
-
-            // Track chevron click state
+            val isAtBottom = remember {
+                derivedStateOf {
+                    scrollState.layoutInfo.visibleItemsInfo.lastOrNull()?.index == scrollState.layoutInfo.totalItemsCount - 1 || scrollState.layoutInfo.totalItemsCount <= 0
+                }
+            }
             val chevronClicked = remember { mutableStateOf(false) }
 
-            // LaunchedEffect to scroll when chevron is clicked
             LaunchedEffect(chevronClicked.value) {
                 if (chevronClicked.value) {
                     scrollState.animateScrollToItem(scrollState.layoutInfo.totalItemsCount - 1)
-                    // Reset the chevron click state after scroll
                     chevronClicked.value = false
                 }
             }
@@ -689,7 +516,7 @@ fun WorkoutListDialog(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(max = 400.dp) // Limit height, allows scrolling when needed
+                    .heightIn(max = 400.dp)
             ) {
                 LazyColumn(
                     state = scrollState,
@@ -699,47 +526,31 @@ fun WorkoutListDialog(
                         Card(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 8.dp, vertical = 4.dp) // Reduced padding
+                                .padding(horizontal = 8.dp, vertical = 4.dp)
                                 .border(BorderStroke(1.dp, Color.Gray), RoundedCornerShape(8.dp)),
                             elevation = CardDefaults.cardElevation(4.dp)
                         ) {
-                            Column(modifier = Modifier.padding(8.dp)) { // Reduced padding inside the card
-                                // Bold the workout name
+                            Column(modifier = Modifier.padding(8.dp)) {
                                 Text(
                                     text = item.workoutName,
                                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                                     modifier = Modifier.padding(bottom = 4.dp)
                                 )
 
-                                // Start and End Time on the same row
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
                                     Column {
-                                        Text(
-                                            text = "Start Time:",
-                                            style = MaterialTheme.typography.bodyMedium
-                                        )
-                                        Text(
-                                            text = item.startTime,
-                                            style = MaterialTheme.typography.bodyMedium
-                                        )
+                                        Text("Start Time:", style = MaterialTheme.typography.bodyMedium)
+                                        Text(item.startTime, style = MaterialTheme.typography.bodyMedium)
                                     }
-
                                     Column {
-                                        Text(
-                                            text = "End Time:",
-                                            style = MaterialTheme.typography.bodyMedium
-                                        )
-                                        Text(
-                                            text = item.endTime,
-                                            style = MaterialTheme.typography.bodyMedium
-                                        )
+                                        Text("End Time:", style = MaterialTheme.typography.bodyMedium)
+                                        Text(item.endTime, style = MaterialTheme.typography.bodyMedium)
                                     }
                                 }
 
-                                // Row for the buttons (View, Edit, Delete)
                                 Row(
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     modifier = Modifier.fillMaxWidth()
@@ -747,19 +558,21 @@ fun WorkoutListDialog(
                                     Button(onClick = {
                                         navController.navigate("details/${item.id}")
                                     }) {
-                                        Text("View")
-                                    }
-
-                                    Button(onClick = {
-                                        onCalendarEvent(CalendarEvent.ShowEditEventDialog(true, item))
-                                        onDismiss()
-                                    }) {
                                         Icon(Icons.Filled.Edit, contentDescription = "Edit")
                                     }
 
                                     Button(onClick = {
-                                        onCalendarEvent(CalendarEvent.RemoveWorkoutDate(item))
+                                        onCalendarEvent(CalendarEvent.CopyWorkoutDate(item) {
+                                            navController.navigate("details/$it")
+                                        })
                                         onDismiss()
+                                    }) {
+                                        Icon(Icons.Filled.ContentCopy, contentDescription = "Copy")
+                                    }
+
+                                    // Delete button now shows a confirmation dialog
+                                    Button(onClick = {
+                                        workoutToDelete = item
                                     }) {
                                         Icon(Icons.Filled.Delete, contentDescription = "Delete")
                                     }
@@ -769,39 +582,59 @@ fun WorkoutListDialog(
                     }
                 }
 
-                // Show the down chevron if not at the bottom
                 if (!isAtBottom.value) {
                     Box(
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
                             .padding(16.dp)
-                            .size(40.dp) // Adjust the size of the circle
+                            .size(40.dp)
                             .background(Color.Gray, shape = CircleShape)
                             .clickable {
-                                // Mark chevron as clicked to trigger scroll
                                 chevronClicked.value = true
                             },
                     ) {
                         Icon(
                             imageVector = Icons.Default.ArrowDownward,
                             contentDescription = "Scroll Down",
-                            modifier = Modifier
-                                .align(Alignment.Center)
-                                .size(24.dp), // Adjust the size of the chevron icon
+                            modifier = Modifier.align(Alignment.Center).size(24.dp),
                             tint = Color.White
                         )
                     }
                 }
             }
         },
-        confirmButton = { },
+        confirmButton = {},
         dismissButton = {
             Button(onClick = onDismiss) {
                 Text("Close")
             }
         }
     )
+
+    // Confirmation Dialog for Deleting a Workout
+    workoutToDelete?.let { workout ->
+        AlertDialog(
+            onDismissRequest = { workoutToDelete = null },
+            title = { Text("Confirm Deletion") },
+            text = { Text("Do you really want to delete this workout?") },
+            confirmButton = {
+                Button(onClick = {
+                    onCalendarEvent(CalendarEvent.RemoveWorkoutDate(workout))
+                    workoutToDelete = null
+                    onDismiss()
+                }) {
+                    Text("Delete")
+                }
+            },
+            dismissButton = {
+                Button(onClick = { workoutToDelete = null }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
 }
+
 
 
 
