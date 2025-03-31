@@ -478,7 +478,7 @@ fun ExerciseBox(
                     ) {
                         Text(
                             text = metric.name.displayString,
-                            fontSize = 24.sp, // Larger font size
+                            fontSize = 20.sp, // Larger font size
                             fontWeight = FontWeight.Bold,
                             color = Color.Black
                         )
@@ -531,7 +531,7 @@ fun ExerciseBox(
                     ) {
                         Text(
                             text = metric.unit.displayString,
-                            fontSize = 24.sp, // Larger font size
+                            fontSize = 20.sp, // Larger font size
                             fontWeight = FontWeight.Bold,
                             color = Color.Black
                         )
