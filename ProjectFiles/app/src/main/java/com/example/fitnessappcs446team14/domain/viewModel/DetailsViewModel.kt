@@ -68,9 +68,13 @@ class DetailsViewModel @Inject constructor(
             }
 
             is DetailsEvent.EditWorkout -> {
-                for(exercise in detailsEvents.workout.exercises){
-                    for(metric in exercise.kpis){
-                        if(!metric.value.toInt().isDigit()){
+                for (exercise in detailsEvent.workout.exercises) {
+                    for (metric in exercise.kpis) {
+                        if (!metric.value.all { it.isDigit() }) {
+                            showSnackbar(
+                                type = SnackbarType.ERROR,
+                                message = "Metrics must be numbers only."
+                            )
                             return
                         }
                     }
@@ -135,15 +139,17 @@ class DetailsViewModel @Inject constructor(
             }
 
             is DetailsEvent.CreateExercises -> {
+                for (exercise in detailsEvent.exercise.kpis) { // Fixed detailsEvent.workout -> detailsEvent.exercise
+                    if (!exercise.value.all { it.isDigit() }) {
+                        showSnackbar(
+                            type = SnackbarType.ERROR,
+                            message = "Metrics must be numbers only."
+                        )
+                        return@launch
+                    }
+                }
                 viewModelScope.launch {
                     val response = exerciseUseCases.addExercise(detailsEvent.exercise)
-                    for(exercise in detailsEvents.workout.exercises){
-                        for(metric in exercise.kpis){
-                            if(!metric.value.toInt().isDigit()){
-                                return
-                            }
-                        }
-                    }
                     if (response.data == null) {
                         showSnackbar(
                             type = SnackbarType.ERROR,
