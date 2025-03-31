@@ -20,7 +20,6 @@ class LoginViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(LoginUiState())
     val uiState: StateFlow<LoginUiState> = _uiState
 
-    // TODO: Actually connect this up to our DB and save in a singleton of some sort
     fun onLoginEvent(loginEvent: LoginEvent) {
         when(loginEvent) {
             is LoginEvent.ClickLogin -> {

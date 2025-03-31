@@ -41,6 +41,7 @@ class FeedViewModel @Inject constructor(
             val response = feedUseCases.getFeed(startIndex, startIndex + range)
             if (response.data == null) {
                 // TODO: error handling for feed
+                // ehhhhh tbh there's a loading spinner I feel like that's good enough
                 return@launch
             }
             if (response.data.size < range) {
