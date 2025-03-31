@@ -7,20 +7,24 @@ from bson.objectid import ObjectId
 
 workout_bp = Blueprint("workout", __name__)
 
-@workout_bp.route("/add_workout", methods=["GET","POST"])
+@workout_bp.route("/add_workouts", methods=["GET","POST"])
 @extract_username
-def add_workout():
+def add_workouts():
     data = request.get_json()
     username = request.username
     data["user"] = username
-    workout_doc = workout_collection.insert_one(data)
-    user_workout_doc = user_workouts.find_one({"user":username})
+    if not isinstance(data['workouts'], list):
+        return jsonify({"error": "Invalid input. Expected a list of workouts."}), 400
 
-    if user_workout_doc:
-        user_workouts.update_one({"user": username}, {"$push":{"workout_ids": workout_doc.inserted_id}})
-    else:
-        user_workouts.insert_one({"user":username, "workout_ids":[workout_doc.inserted_id]})
-    tabulate_kpis(username)
+    for workout in data['workouts']:
+        workout_doc = workout_collection.insert_one({"user": username, "workout": workout})
+        user_workout_doc = user_workouts.find_one({"user":username})
+
+        if user_workout_doc:
+            user_workouts.update_one({"user": username}, {"$push":{"workout_ids": workout_doc.inserted_id}})
+        else:
+            user_workouts.insert_one({"user":username, "workout_ids":[workout_doc.inserted_id]})
+        tabulate_kpis(username)
     return jsonify({"success": True, "_id": str(workout_doc.inserted_id)})
 
 @workout_bp.route("/add_workout_template", methods=["GET","POST"])
