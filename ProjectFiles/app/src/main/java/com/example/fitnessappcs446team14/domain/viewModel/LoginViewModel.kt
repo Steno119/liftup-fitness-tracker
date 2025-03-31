@@ -97,6 +97,12 @@ class LoginViewModel @Inject constructor(
     // TODO: Implement a better valid input check and add informative error messages
     private fun isValidInput(): Boolean {
         val state = _uiState.value
-        return state.email.isNotBlank() && state.password.size >= 6
+        return state.email.isNotBlank()
+                && state.password.size >= 6
+                && state.email.contains('@')
+                && state.email.contains('.')
+                && state.email.indexOf('@') < state.email.indexOf('.')
+                && state.email.toCharArray().any { c -> c.toInt() in 0..127 }
+                && state.password.toCharArray().any { c -> c.toInt() in 0..127 }
     }
 }

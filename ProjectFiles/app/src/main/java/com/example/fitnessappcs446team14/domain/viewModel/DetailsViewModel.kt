@@ -68,6 +68,13 @@ class DetailsViewModel @Inject constructor(
             }
 
             is DetailsEvent.EditWorkout -> {
+                for(exercise in detailsEvents.workout.exercises){
+                    for(metric in exercise.kpis){
+                        if(!metric.value.toInt().isDigit()){
+                            return
+                        }
+                    }
+                }
                 _uiState.update {
                     it.copy(
                         currentWorkout = detailsEvent.workout
@@ -130,6 +137,13 @@ class DetailsViewModel @Inject constructor(
             is DetailsEvent.CreateExercises -> {
                 viewModelScope.launch {
                     val response = exerciseUseCases.addExercise(detailsEvent.exercise)
+                    for(exercise in detailsEvents.workout.exercises){
+                        for(metric in exercise.kpis){
+                            if(!metric.value.toInt().isDigit()){
+                                return
+                            }
+                        }
+                    }
                     if (response.data == null) {
                         showSnackbar(
                             type = SnackbarType.ERROR,
