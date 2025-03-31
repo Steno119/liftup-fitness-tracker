@@ -1,8 +1,8 @@
 from datetime import datetime, timedelta
 from flask import Blueprint, Flask, jsonify, request, current_app
 from db_collections import *
-from routes.auth import generateToken
 from bson.objectid import ObjectId
+from util import generateUsername, generateToken
 
 
 
@@ -15,6 +15,13 @@ def login():
 
     username = data.get("username")
     password = data["password"]["password"]
+
+    user_account = user_collection.find_one({"username":username})
+    if not user_account:
+        user = user_collection.find_one({"email":username})
+        if user:
+            username = user.get("username")
+
     if not isinstance(password, str):
         password = ''.join(password)
     user_account = user_collection.find_one({"username":username, "password":password})
@@ -28,7 +35,8 @@ def login():
 def add_user():
     data = request.get_json()
 
-    username = data.get("username")
+    username = generateUsername()
+    email = data.get("username")
     password = data["password"]["password"]
     if not isinstance(password, str):
         password = ''.join(password)
@@ -38,7 +46,7 @@ def add_user():
 
     token = generateToken(username)
 
-    user_account = user_collection.insert_one({"username":username, "email": username, "password":password})
+    user_account = user_collection.insert_one({"email":email, "username":username, "password":password})
     
     user_settings = user_settings_collection.insert_one({"username":username, "public": True})
 
