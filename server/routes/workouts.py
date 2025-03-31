@@ -1,7 +1,6 @@
 from datetime import datetime, timedelta
 from flask import Blueprint, Flask, jsonify, request, current_app
 from db_collections import *
-from routes.auth import extract_username
 from util import *
 from bson.objectid import ObjectId
 

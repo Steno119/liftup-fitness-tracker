@@ -3,6 +3,7 @@ package com.example.fitnessappcs446team14.domain.repository
 import com.example.fitnessappcs446team14.common.Resource
 import com.example.fitnessappcs446team14.data.remote.api.checkFriendStatus.CheckFriendStatusResponse
 import com.example.fitnessappcs446team14.data.remote.api.findUsers.FindUsersResponse
+import com.example.fitnessappcs446team14.data.remote.api.getFriendKpis.GetFriendKpisResponse
 import com.example.fitnessappcs446team14.data.remote.api.getFriendRequests.GetFriendRequestsResponse
 import com.example.fitnessappcs446team14.data.remote.api.getFriendWorkouts.GetFriendWorkoutsResponse
 import com.example.fitnessappcs446team14.data.remote.api.getFriends.GetFriendsResponse
@@ -29,4 +30,8 @@ interface FriendsRepository {
     suspend fun getFriendWorkouts(
         targetUser: String,
     ): Resource<GetFriendWorkoutsResponse>
+
+    suspend fun getFriendKpis(
+        targetUser: String,
+    ): Resource<GetFriendKpisResponse>
 }

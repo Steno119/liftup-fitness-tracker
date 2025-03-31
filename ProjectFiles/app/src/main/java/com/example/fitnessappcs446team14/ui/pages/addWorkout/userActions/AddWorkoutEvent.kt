@@ -10,6 +10,8 @@ sealed interface AddWorkoutEvent {
     data class UpdateWorkoutName(val workoutName: String): AddWorkoutEvent
     data class ChooseTemplate(val template: WorkoutItem): AddWorkoutEvent
     data object GetTemplates: AddWorkoutEvent
+    data object GetPrivacyDefault: AddWorkoutEvent
+    data object FlipPublicToggle: AddWorkoutEvent
     data class CreateTemplate(val template: WorkoutItem, val moveToCreateTemplate: (id: String) -> Unit): AddWorkoutEvent
     data object DismissSnackbar: AddWorkoutEvent
 }

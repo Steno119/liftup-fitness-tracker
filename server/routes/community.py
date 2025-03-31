@@ -1,7 +1,6 @@
 from datetime import datetime, timedelta
 from flask import Blueprint, Flask, jsonify, request, current_app
 from db_collections import *
-from routes.auth import extract_username
 from util import *
 from bson.objectid import ObjectId
 
@@ -207,11 +206,10 @@ def remove_friend():
 def get_feed():
     username = request.username
     data = request.get_json()
-    user = data.get("user")
     start_idx = data.get("startIdx")
     end_idx = data.get("endIdx")
 
-    friend_doc = friends_collection.find_one({"user": user})
+    friend_doc = friends_collection.find_one({"user": username})
     workouts = []
     print(friend_doc["friends"])
     for friend in friend_doc["friends"]:

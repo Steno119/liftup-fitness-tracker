@@ -25,15 +25,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
-import com.example.fitnessappcs446team14.types.Exercise
-import com.example.fitnessappcs446team14.types.KpiType
-import com.example.fitnessappcs446team14.types.KpiUnit
-import com.example.fitnessappcs446team14.types.Metric
 import com.example.fitnessappcs446team14.types.WorkoutItem
 import com.example.fitnessappcs446team14.ui.components.BottomNavigationBar
 import com.example.fitnessappcs446team14.ui.pages.feed.userActions.FeedEvent
@@ -59,6 +54,16 @@ fun FeedScreen(
                     .fillMaxSize()
                     .padding(padding)
             ) {
+                // if feed is completely empty show a message
+                if (uiState.maxWorkoutsReached && uiState.workouts.isEmpty()) {
+                    item {Text(
+                        "No workouts yet.",
+                        fontSize = 18.sp,
+                        color = Color.Gray,
+                        modifier = Modifier.padding(horizontal = 20.dp)
+                    )}
+                    return@LazyColumn
+                }
                 items(uiState.workouts) { workout ->
                     WorkoutPost(workout)
                 }

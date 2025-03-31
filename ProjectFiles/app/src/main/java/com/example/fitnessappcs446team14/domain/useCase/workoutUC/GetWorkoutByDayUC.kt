@@ -10,6 +10,7 @@ import javax.inject.Inject
 
 // No endpoint for workouts by day. Instead, get all workouts for a month then filter by day
 // TODO: eventually when get_workout_by_day is added, update this
+// welp. not happening I guess LMAO
 class GetWorkoutByDayUC @Inject constructor(
     private val workoutRepository: WorkoutRepository
 ) {

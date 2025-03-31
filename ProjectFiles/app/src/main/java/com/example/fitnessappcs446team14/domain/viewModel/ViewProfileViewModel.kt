@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.fitnessappcs446team14.domain.useCase.FriendsUseCases
 import com.example.fitnessappcs446team14.types.FriendRequestAction
-import com.example.fitnessappcs446team14.types.KpiItem
 import com.example.fitnessappcs446team14.types.SnackbarState
 import com.example.fitnessappcs446team14.types.SnackbarType
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -50,17 +49,16 @@ class ViewProfileViewModel @Inject constructor(
             }
             is ViewProfileEvent.GetKPIs -> {
                 viewModelScope.launch {
-                    // TODO: Connect this to backend
-                    // In the meantime, just fake set the KPIs
-                    _uiState.update {
-                        it.copy(
-                            KPIs = listOf(
-                                KpiItem("Workouts", "10", "In the Past 14 Days"),
-                                KpiItem("Calories Burned", "1000", "In the Past 14 Days"),
-                                KpiItem("Average Heart Rate", "100", "In the Past 14 Days"),
-                            )
-                        )
+                    val response = friendsUseCases.getFriendKpis(viewProfileEvent.uid)
+                    if (response.data == null) {
+                        _uiState.update{it.copy(
+                            KPIs = emptyList()
+                        )}
+                        return@launch
                     }
+                    _uiState.update{it.copy(
+                        KPIs = response.data
+                    )}
                 }
             }
             is ViewProfileEvent.GetIsFriendOrRequested -> {
