@@ -5,13 +5,16 @@ import android.content.SharedPreferences
 import com.example.fitnessappcs446team14.common.Constants.AUTH_PREFS
 import com.example.fitnessappcs446team14.common.TokenManager
 import com.example.fitnessappcs446team14.data.remote.service.AuthApi
+import com.example.fitnessappcs446team14.data.remote.service.ExerciseApi
 import com.example.fitnessappcs446team14.data.remote.service.FriendsApi
 import com.example.fitnessappcs446team14.data.remote.service.WorkoutApi
 import com.example.fitnessappcs446team14.data.repository.AuthRepositoryImpl
+import com.example.fitnessappcs446team14.data.repository.ExerciseRepositoryImpl
 import com.example.fitnessappcs446team14.data.repository.FeedRepositoryImpl
 import com.example.fitnessappcs446team14.data.repository.FriendsRepositoryImpl
 import com.example.fitnessappcs446team14.data.repository.WorkoutRepositoryImpl
 import com.example.fitnessappcs446team14.domain.repository.AuthRepository
+import com.example.fitnessappcs446team14.domain.repository.ExerciseRepository
 import com.example.fitnessappcs446team14.domain.repository.FeedRepository
 import com.example.fitnessappcs446team14.domain.repository.FriendsRepository
 import com.example.fitnessappcs446team14.domain.repository.WorkoutRepository
@@ -25,9 +28,15 @@ import com.example.fitnessappcs446team14.domain.useCase.workoutUC.GetWorkoutById
 import com.example.fitnessappcs446team14.domain.useCase.workoutUC.GetWorkoutByMonthUC
 import com.example.fitnessappcs446team14.domain.useCase.AuthUC.LoginRegisterUC
 import com.example.fitnessappcs446team14.domain.useCase.AuthUseCases
+import com.example.fitnessappcs446team14.domain.useCase.ExerciseUseCases
 import com.example.fitnessappcs446team14.domain.useCase.FriendsUseCases
 import com.example.fitnessappcs446team14.domain.useCase.workoutUC.UpdateWorkoutByIdUC
 import com.example.fitnessappcs446team14.domain.useCase.WorkoutUseCases
+import com.example.fitnessappcs446team14.domain.useCase.exerciseUC.AddExerciseUC
+import com.example.fitnessappcs446team14.domain.useCase.exerciseUC.DeleteExerciseByIdUC
+import com.example.fitnessappcs446team14.domain.useCase.exerciseUC.GetExerciseByIdUC
+import com.example.fitnessappcs446team14.domain.useCase.exerciseUC.GetUserExercisesUC
+import com.example.fitnessappcs446team14.domain.useCase.exerciseUC.UpdateExerciseByIdUC
 import com.example.fitnessappcs446team14.domain.useCase.friendsUC.CheckFriendStatusUC
 import com.example.fitnessappcs446team14.domain.useCase.friendsUC.GetFriendRequestsUC
 import com.example.fitnessappcs446team14.domain.useCase.friendsUC.GetFriendWorkoutsUC
@@ -144,6 +153,28 @@ object AppModule {
             updateFriendRequest = UpdateFriendRequestUC(friendsRepository),
             checkFriendStatus = CheckFriendStatusUC(friendsRepository),
             getFriendWorkouts = GetFriendWorkoutsUC(friendsRepository),
+        )
+    }
+
+    @Singleton
+    @Provides
+    fun provideExerciseRepository(
+        exerciseApi: ExerciseApi
+    ): ExerciseRepository {
+        return ExerciseRepositoryImpl(exerciseApi)
+    }
+
+    @Singleton
+    @Provides
+    fun provideExerciseUseCases(
+        exerciseRepository: ExerciseRepository,
+    ): ExerciseUseCases {
+        return ExerciseUseCases(
+            addExercise = AddExerciseUC(exerciseRepository),
+            getExerciseById = GetExerciseByIdUC(exerciseRepository),
+            getUserExercises = GetUserExercisesUC(exerciseRepository),
+            updateExerciseById = UpdateExerciseByIdUC(exerciseRepository),
+            deleteExerciseById = DeleteExerciseByIdUC(exerciseRepository),
         )
     }
 }

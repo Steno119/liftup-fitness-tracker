@@ -1,8 +1,6 @@
 package com.example.fitnessappcs446team14.ui.pages.createExercise
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,13 +15,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Done
@@ -32,10 +26,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -45,7 +37,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -58,15 +49,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
-import com.example.fitnessappcs446team14.types.Exercise
 import com.example.fitnessappcs446team14.types.KpiType
 import com.example.fitnessappcs446team14.types.KpiUnit
 import com.example.fitnessappcs446team14.types.Metric
-import com.example.fitnessappcs446team14.types.WorkoutItem
 import com.example.fitnessappcs446team14.ui.pages.createExercise.userActions.CreateExerciseEvent
 import com.example.fitnessappcs446team14.ui.pages.createExercise.userActions.CreateExerciseUIState
-import com.example.fitnessappcs446team14.ui.pages.createTemplate.userActions.CreateTemplateEvent
-import com.example.fitnessappcs446team14.ui.pages.createTemplate.userActions.CreateTemplateUIState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -110,8 +97,9 @@ fun CreateExerciseScreen(
                 },
                 actions = {
                     IconButton(onClick = {
-                        exercise?.let { onEvent(CreateExerciseEvent.SaveExercise(it)) }
-                        navController.popBackStack()
+                        exercise?.let { onEvent(CreateExerciseEvent.SaveExercise(it) {
+                            navController.popBackStack()
+                        })}
                     }) {
                         Icon(Icons.Filled.Done, contentDescription = "Save")
                     }
@@ -129,9 +117,10 @@ fun CreateExerciseScreen(
                             confirmButton = {
                                 Button(
                                     onClick = {
-                                        exercise?.let { onEvent(CreateExerciseEvent.DeleteExercise(it.id)) }
+                                        exercise?.let { onEvent(CreateExerciseEvent.DeleteExercise(it.id) {
+                                            navController.popBackStack()
+                                        })}
                                         showDeleteDialog = false
-                                        navController.popBackStack()
                                     }
                                 ) {
                                     Text("Delete")
@@ -201,7 +190,7 @@ fun CreateExerciseScreen(
                                         )
                                     }
                                     DropdownMenu(expanded = expandedType, onDismissRequest = { expandedType = false }) {
-                                        KpiType.values().forEach { type ->
+                                        KpiType.entries.forEach { type ->
                                             DropdownMenuItem(
                                                 text = { Text(type.displayString) },
                                                 onClick = {

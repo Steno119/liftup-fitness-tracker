@@ -3,11 +3,8 @@ package com.example.fitnessappcs446team14.domain.viewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.fitnessappcs446team14.common.Resource
+import com.example.fitnessappcs446team14.domain.useCase.ExerciseUseCases
 import com.example.fitnessappcs446team14.domain.useCase.WorkoutUseCases
-import com.example.fitnessappcs446team14.types.Exercise
-import com.example.fitnessappcs446team14.types.KpiType
-import com.example.fitnessappcs446team14.types.KpiUnit
-import com.example.fitnessappcs446team14.types.Metric
 import com.example.fitnessappcs446team14.types.SnackbarState
 import com.example.fitnessappcs446team14.types.SnackbarType
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -21,7 +18,8 @@ import kotlinx.coroutines.launch
 
 @HiltViewModel
 class DetailsViewModel @Inject constructor(
-    private val workoutUseCases: WorkoutUseCases
+    private val workoutUseCases: WorkoutUseCases,
+    private val exerciseUseCases: ExerciseUseCases,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(DetailsUIState())
@@ -40,7 +38,7 @@ class DetailsViewModel @Inject constructor(
     }
 
     fun onDetailsEvent(detailsEvent: DetailsEvent) {
-        when(detailsEvent) {
+        when (detailsEvent) {
             is DetailsEvent.DismissSnackbar -> {
                 _uiState.update {
                     it.copy(
@@ -48,6 +46,7 @@ class DetailsViewModel @Inject constructor(
                     )
                 }
             }
+
             is DetailsEvent.GetDetails -> {
                 viewModelScope.launch {
                     val response = workoutUseCases.getWorkoutById(
@@ -56,7 +55,7 @@ class DetailsViewModel @Inject constructor(
                     if (response.data == null) {
                         showSnackbar(
                             type = SnackbarType.ERROR,
-                            message = response.message?: "Failed to retrieve workout details"
+                            message = response.message ?: "Failed to retrieve workout details"
                         )
                         return@launch
                     }
@@ -67,6 +66,7 @@ class DetailsViewModel @Inject constructor(
                     }
                 }
             }
+
             is DetailsEvent.EditWorkout -> {
                 _uiState.update {
                     it.copy(
@@ -74,6 +74,7 @@ class DetailsViewModel @Inject constructor(
                     )
                 }
             }
+
             is DetailsEvent.DeleteWorkout -> {
                 viewModelScope.launch {
                     val deleteWorkoutResponse = workoutUseCases.deleteWorkoutById(
@@ -82,7 +83,7 @@ class DetailsViewModel @Inject constructor(
                     if (deleteWorkoutResponse is Resource.Error) {
                         showSnackbar(
                             type = SnackbarType.ERROR,
-                            message = deleteWorkoutResponse.message?: "Failed to remove workout"
+                            message = deleteWorkoutResponse.message ?: "Failed to remove workout"
                         )
                         return@launch
                     }
@@ -90,6 +91,7 @@ class DetailsViewModel @Inject constructor(
                     detailsEvent.navigate()
                 }
             }
+
             is DetailsEvent.SaveWorkout -> {
                 viewModelScope.launch {
                     val response = workoutUseCases.updateWorkoutById(
@@ -98,7 +100,7 @@ class DetailsViewModel @Inject constructor(
                     if (response.data != true) {
                         showSnackbar(
                             type = SnackbarType.ERROR,
-                            message = response.message?: "Failed to save workout"
+                            message = response.message ?: "Failed to save workout"
                         )
                         return@launch
                     }
@@ -106,105 +108,37 @@ class DetailsViewModel @Inject constructor(
                     detailsEvent.navigate()
                 }
             }
+
             is DetailsEvent.GetExercises -> {
-                // TODO: Implement get exercises
-                // viewModelScope.launch {
-                //     val response = workoutUseCases.getExercises()
-                //     if (response.data == null) {
-                //         showSnackbar(
-                //             type = SnackbarType.ERROR,
-                //             message = response.message?: "Failed to retrieve exercises"
-                //         )
-                //         return@launch
-                //     }
-                //     _uiState.value = DetailsUIState(
-                //         exercises = response.data
-                //     )
-                // }
-                // For now, just send back fake data
                 viewModelScope.launch {
+                    val response = exerciseUseCases.getUserExercises()
+                    if (response.data == null) {
+                        showSnackbar(
+                            type = SnackbarType.ERROR,
+                            message = response.message ?: "Failed to retrieve exercises"
+                        )
+                        return@launch
+                    }
                     _uiState.update {
                         it.copy(
-                            exercises = listOf(
-                                Exercise(
-                                    name = "Bench Press3",
-                                    kpis = listOf(
-                                        Metric(
-                                            name = KpiType.SETS,
-                                            value = "",
-                                            unit = KpiUnit.SETS
-                                        ),
-                                        Metric(
-                                            name = KpiType.REPS,
-                                            value = "",
-                                            unit = KpiUnit.REPS
-                                        ),
-                                        Metric(
-                                            name = KpiType.WEIGHT,
-                                            value = "",
-                                            unit = KpiUnit.KG
-                                        )
-                                    ),
-                                    id = "1"
-                                ),
-                                Exercise(
-                                    name = "Squat3",
-                                    kpis = listOf(
-                                        Metric(
-                                            name = KpiType.SETS,
-                                            value = "",
-                                            unit = KpiUnit.SETS
-                                        ),
-                                        Metric(
-                                            name = KpiType.REPS,
-                                            value = "",
-                                            unit = KpiUnit.REPS
-                                        ),
-                                        Metric(
-                                            name = KpiType.WEIGHT,
-                                            value = "",
-                                            unit = KpiUnit.KG
-                                        )
-                                    ),
-                                    id = "2"
-                                ),
-                                Exercise(
-                                    name = "Deadlift3",
-                                    kpis = listOf(
-                                        Metric(
-                                            name = KpiType.SETS,
-                                            value = "",
-                                            unit = KpiUnit.SETS
-                                        ),
-                                        Metric(
-                                            name = KpiType.REPS,
-                                            value = "",
-                                            unit = KpiUnit.REPS
-                                        ),
-                                        Metric(
-                                            name = KpiType.WEIGHT,
-                                            value = "",
-                                            unit = KpiUnit.KG
-                                        )
-                                    ),
-                                    id = "3"
-                                )
-                            )
+                            exercises = response.data
                         )
                     }
-                    println("Got exercises")
-                    println(_uiState.value.exercises)
                 }
             }
-            is DetailsEvent.CreateExercises -> {
-                // At this point, we don't have a backend to create exercises with, so we'll just show a success Snackbar
-                // TODO: Implement create exercises
-                showSnackbar(
-                    type = SnackbarType.SUCCESS,
-                    message = "Exercise created successfully",
-                )
 
-                detailsEvent.moveToCreateExercise("0")
+            is DetailsEvent.CreateExercises -> {
+                viewModelScope.launch {
+                    val response = exerciseUseCases.addExercise(detailsEvent.exercise)
+                    if (response.data == null) {
+                        showSnackbar(
+                            type = SnackbarType.ERROR,
+                            message = response.message ?: "Failed to create exercise"
+                        )
+                        return@launch
+                    }
+                    detailsEvent.moveToCreateExercise(response.data)
+                }
             }
         }
     }
