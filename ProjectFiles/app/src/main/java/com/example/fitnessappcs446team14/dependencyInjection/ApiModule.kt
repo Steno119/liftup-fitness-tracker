@@ -4,6 +4,7 @@ import com.example.fitnessappcs446team14.common.TokenManager
 import com.example.fitnessappcs446team14.data.remote.interceptors.AuthInterceptor
 import com.example.fitnessappcs446team14.data.remote.interceptors.TokenResponseInterceptor
 import com.example.fitnessappcs446team14.data.remote.service.AuthApi
+import com.example.fitnessappcs446team14.data.remote.service.ProfileApi
 import com.example.fitnessappcs446team14.data.remote.service.ExerciseApi
 import com.example.fitnessappcs446team14.data.remote.service.FriendsApi
 import com.example.fitnessappcs446team14.data.remote.service.WorkoutApi
@@ -92,5 +93,16 @@ object ApiModule {
             .client(okHttpClient)
             .build()
             .create(AuthApi::class.java)
+    }
+
+    @Singleton
+    @Provides
+    fun provideProfileApi(okHttpClient: OkHttpClient): ProfileApi {
+        return Retrofit.Builder()
+            .baseUrl(baseURL)
+            .addConverterFactory(GsonConverterFactory.create())
+            .client(okHttpClient)
+            .build()
+            .create(ProfileApi::class.java)
     }
 }
