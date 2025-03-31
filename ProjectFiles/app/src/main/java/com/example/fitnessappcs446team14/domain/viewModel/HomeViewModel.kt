@@ -3,8 +3,8 @@ package com.example.fitnessappcs446team14.domain.viewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.fitnessappcs446team14.domain.useCase.FriendsUseCases
+import com.example.fitnessappcs446team14.domain.useCase.ProfileUseCases
 import com.example.fitnessappcs446team14.domain.useCase.WorkoutUseCases
-import com.example.fitnessappcs446team14.types.KpiItem
 import com.example.fitnessappcs446team14.types.SnackbarState
 import com.example.fitnessappcs446team14.types.SnackbarType
 import com.example.fitnessappcs446team14.ui.pages.home.userActions.HomeEvent
@@ -20,6 +20,7 @@ import javax.inject.Inject
 class HomeViewModel @Inject constructor(
     private val workoutUseCases: WorkoutUseCases,
     private val friendsUseCases: FriendsUseCases,
+    private val profileUseCases: ProfileUseCases,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(HomeUIState())
@@ -100,30 +101,18 @@ class HomeViewModel @Inject constructor(
             }
 
             is HomeEvent.getKPIs -> {
-                // TODO: Implement this
-                // viewModelScope.launch {
-                //     val response = workoutUseCases.getWorkoutById(
-                //         id = detailsEvent.workoutId
-                //     )
-                //     if (response.data == null) {
-                //         showSnackbar(
-                //             type = SnackbarType.ERROR,
-                //             message = response.message?: "Failed to retrieve workout details"
-                //         )
-                //         return@launch
-                //     }
-                //     _uiState.value = DetailsUIState(
-                //         KPIs = response.data
-                //     )
-                // }
-                _uiState.update {
-                    it.copy(
-                        KPIs = listOf(
-                            KpiItem("Workouts", "10", "In the Past 14 Days"),
-                            KpiItem("Calories Burned", "1000", "In the Past 14 Days"),
-                            KpiItem("Average Heart Rate", "100", "In the Past 14 Days"),
+                viewModelScope.launch {
+                    val response = profileUseCases.getUserProfile()
+                    if (response.data == null) {
+                        showSnackbar(
+                            type = SnackbarType.ERROR,
+                            message = "Failed to retrieve KPIs"
                         )
-                    )
+                        return@launch
+                    }
+                    _uiState.update { it.copy(
+                        KPIs = response.data.first
+                    ) }
                 }
             }
 

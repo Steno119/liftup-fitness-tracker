@@ -43,8 +43,6 @@ fun AddWorkoutScreen(
     var showDialog by remember { mutableStateOf(false) }
     var newTemplateName by remember { mutableStateOf("") }
 
-    var isPublic by remember { mutableStateOf(false) }
-
     val isButtonEnabled = uiState.workoutName.isNotEmpty() &&
             uiState.date.isNotEmpty() &&
             uiState.startTime.isNotEmpty() &&
@@ -52,6 +50,7 @@ fun AddWorkoutScreen(
 
     LaunchedEffect(Unit) {
         onEvent(AddWorkoutEvent.GetTemplates)
+        onEvent(AddWorkoutEvent.GetPrivacyDefault)
     }
 
     LaunchedEffect(uiState.snackbarState) {
@@ -88,8 +87,8 @@ fun AddWorkoutScreen(
                         )
 
                         Switch(
-                            checked = isPublic,
-                            onCheckedChange = { isPublic = it },
+                            checked = uiState.isPublic,
+                            onCheckedChange = { onEvent(AddWorkoutEvent.FlipPublicToggle) },
                             colors = SwitchDefaults.colors(
                                 checkedThumbColor = MaterialTheme.colorScheme.primary,
                                 checkedTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
@@ -316,7 +315,7 @@ fun AddWorkoutScreen(
                         day = uiState.date.substring(8, 10).toInt(),
                         startTime = uiState.startTime,
                         endTime = uiState.endTime,
-                        isPublic = isPublic,
+                        isPublic = uiState.isPublic,
                     )
                     onEvent(
                         AddWorkoutEvent.AddWorkout(newWorkout, uiState.currentTemplate) { id ->

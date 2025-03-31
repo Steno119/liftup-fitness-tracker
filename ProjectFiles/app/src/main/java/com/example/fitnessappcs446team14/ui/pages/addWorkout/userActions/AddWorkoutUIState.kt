@@ -5,6 +5,7 @@ import com.example.fitnessappcs446team14.types.WorkoutItem
 
 data class AddWorkoutUIState(
     val date: String = "",
+    val isPublic: Boolean = false,
     val startTime: String = "",
     val endTime: String = "",
     val workoutName: String = "",

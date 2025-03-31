@@ -1,6 +1,7 @@
 package com.example.fitnessappcs446team14.domain.useCase
 
 import com.example.fitnessappcs446team14.domain.useCase.friendsUC.CheckFriendStatusUC
+import com.example.fitnessappcs446team14.domain.useCase.friendsUC.GetFriendKpisUC
 import com.example.fitnessappcs446team14.domain.useCase.friendsUC.GetFriendRequestsUC
 import com.example.fitnessappcs446team14.domain.useCase.friendsUC.GetFriendWorkoutsUC
 import com.example.fitnessappcs446team14.domain.useCase.friendsUC.GetFriendsUC
@@ -14,4 +15,5 @@ data class FriendsUseCases (
     val updateFriendRequest: UpdateFriendRequestUC,
     val checkFriendStatus: CheckFriendStatusUC,
     val getFriendWorkouts: GetFriendWorkoutsUC,
+    val getFriendKpis: GetFriendKpisUC,
 )

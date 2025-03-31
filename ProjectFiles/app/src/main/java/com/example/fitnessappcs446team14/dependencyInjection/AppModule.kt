@@ -43,11 +43,14 @@ import com.example.fitnessappcs446team14.domain.useCase.exerciseUC.GetExerciseBy
 import com.example.fitnessappcs446team14.domain.useCase.exerciseUC.GetUserExercisesUC
 import com.example.fitnessappcs446team14.domain.useCase.exerciseUC.UpdateExerciseByIdUC
 import com.example.fitnessappcs446team14.domain.useCase.friendsUC.CheckFriendStatusUC
+import com.example.fitnessappcs446team14.domain.useCase.friendsUC.GetFriendKpisUC
 import com.example.fitnessappcs446team14.domain.useCase.friendsUC.GetFriendRequestsUC
 import com.example.fitnessappcs446team14.domain.useCase.friendsUC.GetFriendWorkoutsUC
 import com.example.fitnessappcs446team14.domain.useCase.friendsUC.GetFriendsUC
 import com.example.fitnessappcs446team14.domain.useCase.friendsUC.SearchUsersUC
 import com.example.fitnessappcs446team14.domain.useCase.friendsUC.UpdateFriendRequestUC
+import com.example.fitnessappcs446team14.domain.useCase.profileUC.GetUserProfileUC
+import com.example.fitnessappcs446team14.domain.useCase.profileUC.SetUserPrivacyUC
 import com.example.fitnessappcs446team14.domain.useCase.workoutUC.GetNextWorkoutUC
 import com.example.fitnessappcs446team14.domain.useCase.workoutUC.GetWorkoutTemplatesUC
 import dagger.Module
@@ -153,7 +156,9 @@ object AppModule {
         profileRepository: ProfileRepository
     ): ProfileUseCases {
         return ProfileUseCases(
-            saveEditProfile = SaveProfileEditUC(tokenManager, profileRepository)
+            saveEditProfile = SaveProfileEditUC(tokenManager, profileRepository),
+            getUserProfile = GetUserProfileUC(profileRepository),
+            setUserPrivacy = SetUserPrivacyUC(profileRepository)
         )
     }
 
@@ -177,6 +182,7 @@ object AppModule {
             updateFriendRequest = UpdateFriendRequestUC(friendsRepository),
             checkFriendStatus = CheckFriendStatusUC(friendsRepository),
             getFriendWorkouts = GetFriendWorkoutsUC(friendsRepository),
+            getFriendKpis = GetFriendKpisUC(friendsRepository),
         )
     }
 

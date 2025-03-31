@@ -12,6 +12,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -32,6 +33,14 @@ fun ProfileScreen(
     onSettingsEvent: (ProfileEvent) -> Unit,
     navController: NavHostController
 ) {
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(uiState.snackbarState) {
+        if (uiState.snackbarState.showMessage) {
+            snackbarHostState.showSnackbar(uiState.snackbarState.message)
+            onSettingsEvent(ProfileEvent.DismissSnackbar)
+        }
+    }
 
     LaunchedEffect(Unit) {
         onSettingsEvent(ProfileEvent.GetInfo)
@@ -45,6 +54,7 @@ fun ProfileScreen(
     }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = { Text("Profile") },
@@ -193,11 +203,19 @@ fun ProfileView(
 
         // Settings Rows
         SettingsRow(
-            settingName = "Fake Setting",
-            isChecked = uiState.fakeSetting,
+            settingName = "Make workouts public by default",
+            isChecked = uiState.workoutPrivacy,
             onCheckedChange = {
-                onSettingsEvent(ProfileEvent.FlipFakeSetting) // Trigger the flipFakeSetting event
-            })
+                onSettingsEvent(ProfileEvent.FlipWorkoutPrivacySetting)
+            }
+        )
+        SettingsRow(
+            settingName = "Make KPIs public",
+            isChecked = uiState.kpiPrivacy,
+            onCheckedChange = {
+                onSettingsEvent(ProfileEvent.FlipKpiPrivacySetting)
+            }
+        )
     }
 }
 

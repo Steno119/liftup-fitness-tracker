@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.fitnessappcs446team14.common.TokenManager
 import com.example.fitnessappcs446team14.domain.useCase.ProfileUseCases
+import com.example.fitnessappcs446team14.types.SnackbarState
+import com.example.fitnessappcs446team14.types.SnackbarType
 import com.example.fitnessappcs446team14.ui.pages.profile.userActions.ProfileEvent
 import com.example.fitnessappcs446team14.ui.pages.profile.userActions.ProfileUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -21,8 +23,29 @@ class ProfileViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(ProfileUiState())
     val uiState: StateFlow<ProfileUiState> = _uiState
 
+    private fun showSnackbar(type: SnackbarType, message: String) {
+        _uiState.update {
+            it.copy(
+                snackbarState = SnackbarState(
+                    showMessage = true,
+                    type = type,
+                    message = message,
+                )
+            )
+        }
+    }
+
     fun onProfileEvent(profileEvent: ProfileEvent) {
         when (profileEvent) {
+            ProfileEvent.DismissSnackbar -> {
+                viewModelScope.launch {
+                    _uiState.update {
+                        it.copy(
+                            snackbarState = SnackbarState()
+                        )
+                    }
+                }
+            }
             ProfileEvent.Edit -> {
                 if (_uiState.value.editing) {
                     onSaveEdit()
@@ -40,8 +63,37 @@ class ProfileViewModel @Inject constructor(
             ProfileEvent.GetInfo -> {
                 onGetInfoClicked()
             }
-            ProfileEvent.FlipFakeSetting -> {
-                onFlipFakeSettingClicked()
+            ProfileEvent.FlipKpiPrivacySetting -> {
+                viewModelScope.launch {
+                    val current = uiState.value.kpiPrivacy
+                    val response = profileUseCases.setUserPrivacy(isKpi = true, public = !current)
+                    if (response.data == null) {
+                        showSnackbar(
+                            type = SnackbarType.ERROR,
+                            message = response.message?: "Failed to update setting"
+                        )
+                        return@launch
+                    }
+                    _uiState.update { it.copy(
+                        kpiPrivacy = !current
+                    ) }
+                }
+            }
+            ProfileEvent.FlipWorkoutPrivacySetting -> {
+                viewModelScope.launch {
+                    val current = uiState.value.workoutPrivacy
+                    val response = profileUseCases.setUserPrivacy(isKpi = false, public = !current)
+                    if (response.data == null) {
+                        showSnackbar(
+                            type = SnackbarType.ERROR,
+                            message = response.message?: "Failed to update setting"
+                        )
+                        return@launch
+                    }
+                    _uiState.update { it.copy(
+                        workoutPrivacy = !current
+                    ) }
+                }
             }
             is ProfileEvent.ChangeName -> {
                 _uiState.update {
@@ -101,21 +153,16 @@ class ProfileViewModel @Inject constructor(
     }
 
     private fun onGetInfoClicked() {
-        _uiState.update {
-            it.copy(
-                name = "John Doe",
-                email = "jdoe4@gmail.com",
-                username = "jdoe4",
-                fakeSetting = true
-            )
-        }
-    }
-
-    private fun onFlipFakeSettingClicked() {
-        _uiState.update {
-            it.copy(
-                fakeSetting = !it.fakeSetting
-            )
+        viewModelScope.launch {
+            val response = profileUseCases.getUserProfile()
+            if (response.data == null) {
+                return@launch
+            }
+            _uiState.update { it.copy(
+                name = response.data.second.username,
+                workoutPrivacy = response.data.second.public,
+                kpiPrivacy = response.data.second.kpi_public,
+            ) }
         }
     }
 }

@@ -6,6 +6,8 @@ import com.example.fitnessappcs446team14.data.remote.api.checkFriendStatus.Check
 import com.example.fitnessappcs446team14.data.remote.api.checkFriendStatus.CheckFriendStatusResponse
 import com.example.fitnessappcs446team14.data.remote.api.findUsers.FindUsersRequest
 import com.example.fitnessappcs446team14.data.remote.api.findUsers.FindUsersResponse
+import com.example.fitnessappcs446team14.data.remote.api.getFriendKpis.GetFriendKpisRequest
+import com.example.fitnessappcs446team14.data.remote.api.getFriendKpis.GetFriendKpisResponse
 import com.example.fitnessappcs446team14.data.remote.api.getFriendRequests.GetFriendRequestsResponse
 import com.example.fitnessappcs446team14.data.remote.api.getFriendWorkouts.GetFriendWorkoutsRequest
 import com.example.fitnessappcs446team14.data.remote.api.getFriendWorkouts.GetFriendWorkoutsResponse
@@ -90,5 +92,17 @@ class FriendsRepositoryImpl @Inject constructor(
             friendsApiService.getFriendWorkouts(req)
         }
         return apiPostReq(apiPostReqFunc, getFriendWorkoutsRequest)
+    }
+
+    override suspend fun getFriendKpis(
+        targetUser: String
+    ): Resource<GetFriendKpisResponse> {
+        val getFriendKpisRequest = GetFriendKpisRequest(
+            targetUser = targetUser
+        )
+        val apiPostReqFunc: ApiPostReqFunc<GetFriendKpisRequest, GetFriendKpisResponse> = { req ->
+            friendsApiService.getFriendKpis(req)
+        }
+        return apiPostReq(apiPostReqFunc, getFriendKpisRequest)
     }
 }

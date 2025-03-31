@@ -5,6 +5,8 @@ import com.example.fitnessappcs446team14.data.remote.api.checkFriendStatus.Check
 import com.example.fitnessappcs446team14.data.remote.api.checkFriendStatus.CheckFriendStatusResponse
 import com.example.fitnessappcs446team14.data.remote.api.findUsers.FindUsersRequest
 import com.example.fitnessappcs446team14.data.remote.api.findUsers.FindUsersResponse
+import com.example.fitnessappcs446team14.data.remote.api.getFriendKpis.GetFriendKpisRequest
+import com.example.fitnessappcs446team14.data.remote.api.getFriendKpis.GetFriendKpisResponse
 import com.example.fitnessappcs446team14.data.remote.api.getFriendRequests.GetFriendRequestsResponse
 import com.example.fitnessappcs446team14.data.remote.api.getFriendWorkouts.GetFriendWorkoutsRequest
 import com.example.fitnessappcs446team14.data.remote.api.getFriendWorkouts.GetFriendWorkoutsResponse
@@ -56,4 +58,8 @@ interface FriendsApi {
     @Headers("Content-Type: application/json")
     @POST("get_friend_workouts")
     suspend fun getFriendWorkouts(@Body userData: GetFriendWorkoutsRequest): Response<GetFriendWorkoutsResponse>
+
+    @Headers("Content-Type: application/json")
+    @POST("get_friend_kpis")
+    suspend fun getFriendKpis(@Body userData: GetFriendKpisRequest): Response<GetFriendKpisResponse>
 }

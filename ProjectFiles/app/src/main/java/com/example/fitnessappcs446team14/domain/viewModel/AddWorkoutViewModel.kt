@@ -2,6 +2,7 @@ package com.example.fitnessappcs446team14.domain.viewModel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.fitnessappcs446team14.domain.useCase.ProfileUseCases
 import com.example.fitnessappcs446team14.domain.useCase.WorkoutUseCases
 import com.example.fitnessappcs446team14.types.SnackbarState
 import com.example.fitnessappcs446team14.types.SnackbarType
@@ -16,7 +17,8 @@ import kotlinx.coroutines.launch
 
 @HiltViewModel
 class AddWorkoutViewModel @Inject constructor(
-    private val workoutUseCases: WorkoutUseCases
+    private val workoutUseCases: WorkoutUseCases,
+    private val profileUseCases: ProfileUseCases,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AddWorkoutUIState())
@@ -65,6 +67,28 @@ class AddWorkoutViewModel @Inject constructor(
 
                     // Note: can't show success Snackbar here because we navigate away from the page
                     addWorkoutEvent.moveToDetails(response.data)
+                }
+            }
+            is AddWorkoutEvent.GetPrivacyDefault -> {
+                viewModelScope.launch {
+                    val response = profileUseCases.getUserProfile()
+                    if (response.data == null) {
+                        // just set to not public by default if it fails
+                        _uiState.update { it.copy(
+                            isPublic = false
+                        ) }
+                        return@launch
+                    }
+                    _uiState.update { it.copy(
+                        isPublic = response.data.second.public
+                    ) }
+                }
+            }
+            is AddWorkoutEvent.FlipPublicToggle -> {
+                viewModelScope.launch {
+                    _uiState.update { it.copy(
+                        isPublic = !it.isPublic
+                    ) }
                 }
             }
             is AddWorkoutEvent.UpdateWorkoutName -> {
