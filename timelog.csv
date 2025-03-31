@@ -38,3 +38,4 @@ date,Nicholas,Stone,Justin,Dom,Ronaz,Franklin,task
 2025-03-28, 1, 0, 0, 0, 0, 0, Finalized PRs and made minor bug fixes
 2025-03-28, 0, 0, 6, 0, 0, 0, Debug and refactor backend + add exercise API
 2025-03-30, 0, 0, 0, 4, 0, 0, QA Testing
+2025-03-30, 0, 0, 0, 0, 8, 0, Add username generation and switch old user to email, allow repeated workouts
