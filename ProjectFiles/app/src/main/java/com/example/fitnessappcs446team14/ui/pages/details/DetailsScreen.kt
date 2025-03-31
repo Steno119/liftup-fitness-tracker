@@ -357,7 +357,7 @@ fun DetailsScreen(
                     // LaunchedEffect that responds to the scrollToBottom state change
                     LaunchedEffect(scrollToBottom) {
                         if (scrollToBottom) {
-                            scrollState.animateScrollToItem(scrollState.layoutInfo.totalItemsCount - 1)
+                            scrollState.animateScrollToItem(maxOf(scrollState.layoutInfo.totalItemsCount - 1, 0))
                             scrollToBottom = false // Reset the state after the scroll action
                         }
                     }
