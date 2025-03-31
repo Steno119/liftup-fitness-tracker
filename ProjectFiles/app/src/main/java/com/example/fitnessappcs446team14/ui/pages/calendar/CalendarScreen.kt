@@ -508,7 +508,7 @@ fun WorkoutListDialog(
 
             LaunchedEffect(chevronClicked.value) {
                 if (chevronClicked.value) {
-                    scrollState.animateScrollToItem(scrollState.layoutInfo.totalItemsCount - 1)
+                    scrollState.animateScrollToItem(maxOf(scrollState.layoutInfo.totalItemsCount - 1, 0))
                     chevronClicked.value = false
                 }
             }
