@@ -11,16 +11,28 @@ class DeleteWorkoutByIdUC @Inject constructor(
 ) {
     companion object {
         const val UNEXPECTED_ERROR = Constants.NETWORK_ERROR
-        const val FAILED = "Failed to remove workout"
         const val TAG = "DeleteWorkoutByIdUC"
+    }
+
+    private fun getErrorMessage(isTemplate: Boolean): String {
+        return when (isTemplate) {
+            true -> {
+                "Failed to delete workout template"
+            }
+            false -> {
+                "Failed to delete workout"
+            }
+        }
     }
 
     suspend operator fun invoke(
         id: String,
+        isTemplate: Boolean = false,
     ): Resource<Boolean> {
-        val result = deleteWorkoutByIdRepository.deleteWorkoutById(id)
+        val result = deleteWorkoutByIdRepository.deleteWorkoutById(id, isTemplate)
         return if (result.data != null) {
-            if (result.data.success) Resource.Success(true) else Resource.Error(FAILED)
+            if (result.data.success) Resource.Success(true)
+            else Resource.Error(getErrorMessage(isTemplate))
         } else {
             Log.e(TAG, UNEXPECTED_ERROR)
             Resource.Error(UNEXPECTED_ERROR)

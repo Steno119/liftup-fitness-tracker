@@ -13,18 +13,29 @@ class GetWorkoutByIdUC @Inject constructor(
 ) {
     companion object {
         const val UNEXPECTED_ERROR = Constants.NETWORK_ERROR
-        const val FAILED = "Failed to retrieve workout."
         const val TAG = "GetWorkoutByIdUC"
     }
 
+    private fun getErrorMessage(isTemplate: Boolean): String {
+        return when (isTemplate) {
+            true -> {
+                "Failed to retrieve workout template"
+            }
+            false -> {
+                "Failed to retrieve workout"
+            }
+        }
+    }
+
     suspend operator fun invoke(
-        id: String
+        id: String,
+        isTemplate: Boolean = false,
     ): Resource<WorkoutItem> {
-        val result = workoutRepository.getWorkoutById(id = id)
+        val result = workoutRepository.getWorkoutById(id = id, isTemplate = isTemplate)
 
         return if (result.data != null) {
             if (result.data.success) Resource.Success(result.data.workoutWrapper.toWorkoutItem())
-            else Resource.Error(FAILED)
+            else Resource.Error(getErrorMessage(isTemplate))
         } else {
             Log.e(TAG, UNEXPECTED_ERROR)
             Resource.Error(UNEXPECTED_ERROR)

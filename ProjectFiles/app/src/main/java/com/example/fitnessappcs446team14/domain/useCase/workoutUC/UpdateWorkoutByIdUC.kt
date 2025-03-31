@@ -12,16 +12,28 @@ class UpdateWorkoutByIdUC @Inject constructor(
 ) {
     companion object {
         const val UNEXPECTED_ERROR = Constants.NETWORK_ERROR
-        const val FAILED = "Failed to update workout"
         const val TAG = "UpdateWorkoutByIdUC"
+    }
+
+    private fun getErrorMessage(isTemplate: Boolean): String {
+        return when (isTemplate) {
+            true -> {
+                "Failed to update workout template"
+            }
+            false -> {
+                "Failed to update workout"
+            }
+        }
     }
 
     suspend operator fun invoke(
         workout: WorkoutItem,
+        isTemplate: Boolean = false,
     ): Resource<Boolean> {
-        val result = workoutRepository.updateWorkoutById(workout)
+        val result = workoutRepository.updateWorkoutById(workout, isTemplate)
         return if (result.data != null) {
-            if (result.data.success) Resource.Success(true) else Resource.Error(FAILED)
+            if (result.data.success) Resource.Success(true)
+            else Resource.Error(getErrorMessage(isTemplate))
         } else {
             Log.e(TAG, UNEXPECTED_ERROR)
             Resource.Error(UNEXPECTED_ERROR)

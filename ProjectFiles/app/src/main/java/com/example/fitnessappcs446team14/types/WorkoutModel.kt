@@ -46,9 +46,9 @@ enum class KpiType(val displayString: String, val units: List<KpiUnit>) {
 }
 
 data class Exercise(
-    val name: String,
-    val kpis: List<Metric>,
-    val id: String
+    val name: String = "",
+    val kpis: List<Metric> = emptyList(),
+    val id: String = "",
 )
 
 // A data class representing a metric

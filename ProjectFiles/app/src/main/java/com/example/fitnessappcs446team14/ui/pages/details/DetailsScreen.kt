@@ -4,7 +4,6 @@ import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.widget.Toast
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -14,6 +13,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDownward
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Done
@@ -26,14 +26,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.example.fitnessappcs446team14.types.Exercise
-import com.example.fitnessappcs446team14.types.KpiType
-import com.example.fitnessappcs446team14.types.KpiUnit
-import com.example.fitnessappcs446team14.types.Metric
 import com.example.fitnessappcs446team14.types.WorkoutItem
 import com.example.fitnessappcs446team14.ui.pages.details.userActions.DetailsEvent
 import com.example.fitnessappcs446team14.ui.pages.details.userActions.DetailsUIState
@@ -404,7 +400,7 @@ fun ExerciseBox(
                     readOnly = true,
                     label = { Text("Select Exercise") },
                     trailingIcon = {
-                        Icon(Icons.Default.ArrowDownward, contentDescription = "Dropdown")
+                        Icon(Icons.Default.ArrowDropDown, contentDescription = "Dropdown")
                     },
                     modifier = Modifier
                         .menuAnchor()
@@ -438,7 +434,7 @@ fun ExerciseBox(
 
             // Edit Exercise Button (Only Enabled if an Exercise is Selected)
             IconButton(
-                onClick = { moveToCreateExercise(exercise.name) },
+                onClick = { moveToCreateExercise(exercise.id) },
                 enabled = exerciseTemplateList.any { it.name == exercise.name }
             ) {
                 Icon(

@@ -4,6 +4,7 @@ date,Nicholas,Stone,Justin,Dom,Ronaz,Franklin,task
 2025-01-20,0.5,0.5,0.5,0,0.5,0,create team contract
 2025-01-22,0.5,0.5,0.5,0,0.5,0.5,Work on Project Proposal
 2025-01-27, 0.5, 0.5, 0.5, 0, 0.5, 0.5, Work on Project Proposal - 2
+2025-01-28, 0, 0, 0, 0, 2, 0, Project Proposal Use Cases and UML Diagram
 2025-02-03, 0.5, 0.5, 0.5, 0.5, 0, 0, Decide on Roles for Demo 1
 2025-02-05, 0.5, 0.5, 0.5, 0, 0, 0, Worked on Demo 1
 2025-02-05, 0.5, 0, 0, 0, 0, 0, Set up Android Studio Jetpack Compose Project
@@ -19,6 +20,7 @@ date,Nicholas,Stone,Justin,Dom,Ronaz,Franklin,task
 2025-03-05, 0, 0, 0, 0, 4, 0, Architecture restructure + PR reviews
 2025-03-04, 0, 12, 2, 0, 0, 0, Connect Front-end functionality to Back-end
 2025-03-11, 0.5, 0.5, 0, 0, 0.5, 0, Team meeting for Demo 3
+2025-03-12, 0, 0, 0, 1.5, 0, 0, QA Testing for Demo 3
 2025-03-12, 0, 1, 0, 0, 0, 0, Cleaning up some code
 2025-03-14, 0, 0, 6, 0, 0, 0, Create server functionality for adding friends and getting scrollable feed data for a user
 2025-03-18, 0, 0, 0, 0, 7, 0, Added token functionality to frontend and backend
@@ -35,3 +37,4 @@ date,Nicholas,Stone,Justin,Dom,Ronaz,Franklin,task
 2025-03-27, 6, 0, 0, 3, 0, 0, Changed app name + added public toggle for workouts + and created UI for exercise templates and KPI overhaul (including pair-programming with Dom + Nick)
 2025-03-28, 1, 0, 0, 0, 0, 0, Finalized PRs and made minor bug fixes
 2025-03-28, 0, 0, 6, 0, 0, 0, Debug and refactor backend + add exercise API
+2025-03-30, 0, 0, 0, 4, 0, 0, QA Testing

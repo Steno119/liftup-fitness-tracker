@@ -4,7 +4,6 @@ import com.example.fitnessappcs446team14.ui.pages.createTemplate.userActions.Cre
 import com.example.fitnessappcs446team14.ui.pages.createTemplate.userActions.CreateTemplateUIState
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -24,16 +23,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.example.fitnessappcs446team14.types.Exercise
-import com.example.fitnessappcs446team14.types.KpiType
-import com.example.fitnessappcs446team14.types.KpiUnit
-import com.example.fitnessappcs446team14.types.Metric
 import com.example.fitnessappcs446team14.types.WorkoutItem
-import com.example.fitnessappcs446team14.ui.pages.details.userActions.DetailsEvent
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -81,10 +75,9 @@ fun CreateTemplateScreen(
                 },
                 actions = {
                     IconButton(onClick = {
-                        template?.let { onEvent(CreateTemplateEvent.SaveTemplate(it)) }
-                        // TODO: let the viewModel handle the navigation here
-                        // Since we don't want to leave the page if saving fails somehow
-                        navController.popBackStack()
+                        template?.let { onEvent(CreateTemplateEvent.SaveTemplate(it) {
+                            navController.popBackStack()
+                        })}
                     }) {
                         Icon(Icons.Filled.Done, contentDescription = "Save")
                     }
@@ -103,9 +96,10 @@ fun CreateTemplateScreen(
                             confirmButton = {
                                 Button(
                                     onClick = {
-                                        template?.let { onEvent(CreateTemplateEvent.DeleteTemplate(it.id)) }
+                                        template?.let { onEvent(CreateTemplateEvent.DeleteTemplate(it.id) {
+                                            navController.popBackStack()
+                                        })}
                                         showDeleteDialog = false
-                                        navController.popBackStack() // Navigate back after deletion
                                     }
                                 ) {
                                     Text("Delete")
@@ -361,7 +355,7 @@ fun ExerciseBox(
                         modifier = Modifier
                             .fillMaxWidth(),
                         singleLine = true,
-                        enabled = true // Make it editable, or set to false for read-only
+                        enabled = false // Make it editable, or set to false for read-only
                     )
                 }
 

@@ -1,6 +1,5 @@
 package com.example.fitnessappcs446team14.domain.viewModel
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.fitnessappcs446team14.domain.useCase.FriendsUseCases
@@ -85,7 +84,6 @@ class HomeViewModel @Inject constructor(
                      val response = friendsUseCases.getFriendRequests()
                      if (response.data.isNullOrEmpty()) {
                          // just don't show red dot if this fails
-                         Log.e("HomeViewModelTest", "case reached")
                          _uiState.update {
                              it.copy(
                                  hasRequests = false

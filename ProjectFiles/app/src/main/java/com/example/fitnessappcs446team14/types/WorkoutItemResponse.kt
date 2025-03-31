@@ -1,8 +1,6 @@
 package com.example.fitnessappcs446team14.types
 
-// TODO: currently the backend returns the workout in a weird format
-// This is a temporary fix to change the format into what the frontend expects
-// We should eventually change the backend to return a better format
+// converts the workout format returned by backend into frontend format
 data class WorkoutItemResponse(
     val _id: String = "",
     val user: String = "",
@@ -12,4 +10,13 @@ data class WorkoutItemResponse(
 
 fun WorkoutItemResponse.toWorkoutItem(): WorkoutItem {
     return this.workout.copy(id = this._id, yearMonth = this.yearMonth)
+}
+
+data class ExerciseResponse(
+    val _id: String = "",
+    val exercise: Exercise = Exercise(),
+)
+
+fun ExerciseResponse.toExercise(): Exercise {
+    return this.exercise.copy(id = this._id)
 }
