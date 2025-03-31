@@ -11,6 +11,9 @@ class Password(private var password: CharArray = charArrayOf()) {
             password = newPassword.password.copyOf()
         }
 
+    val value: CharArray
+        get() = password
+
     override fun toString(): String {
         return String(password)
 
