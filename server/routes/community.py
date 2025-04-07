@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta
 from flask import Blueprint, Flask, jsonify, request, current_app
 from db_collections import *
+from routes.auth import extract_username
 from util import *
 from bson.objectid import ObjectId
 
@@ -12,9 +13,9 @@ community_bp = Blueprint("community", __name__)
 def get_friend_workouts():
     data = request.get_json()
     username = data["user"]
-    workouts = get_all_user_workouts_internal(username)
+    workouts = get_all_user_workouts_internal(username, require_public=True)
     if workouts is False:
-        return jsonify({"success": False})
+        return jsonify({"success": True, "workouts":[]})
     return jsonify({"success": True, "workouts": workouts})
 
 
@@ -206,17 +207,18 @@ def remove_friend():
 def get_feed():
     username = request.username
     data = request.get_json()
+    user = username
     start_idx = data.get("startIdx")
     end_idx = data.get("endIdx")
 
-    friend_doc = friends_collection.find_one({"user": username})
+    friend_doc = friends_collection.find_one({"user": user})
     workouts = []
     print(friend_doc["friends"])
     for friend in friend_doc["friends"]:
         print(friend)
-        friend_workout = get_all_user_workouts_internal(friend, sort=False)
+        friend_workout = get_all_user_workouts_internal(friend, sort=False, require_public = True)
         if friend_workout is not False:
-            workouts += get_all_user_workouts_internal(friend, sort=False)
+            workouts += get_all_user_workouts_internal(friend, sort=False, require_public=True)
     
     workouts = sort_workout_list(workouts)
     workouts.reverse()
@@ -227,3 +229,16 @@ def get_feed():
         end_idx = len(workouts)
 
     return jsonify({"workouts": workouts[start_idx:end_idx]})
+
+
+@community_bp.route("/get_friend_kpis", methods=["GET","POST"])
+def get_friend_kpis():
+    data = request.get_json()
+    user = data["user"]
+    
+    user_privacy_doc = user_settings_collection.find_one({"username":user})
+    if user_privacy_doc["kpi_public"]:
+        user_kpi_doc = user_kpis_collection.find_one({"username":user})
+        user_kpi_doc["_id"] = str(user_kpi_doc["_id"])
+        return jsonify({"kpis":user_kpi_doc})
+    return jsonify({})

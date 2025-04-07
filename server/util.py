@@ -1,53 +1,9 @@
-import jwt
-from datetime import datetime, timedelta
 from db_collections import *
 from flask import Blueprint, Flask, jsonify, request, current_app
 from bson.objectid import ObjectId
-from functools import wraps
 
-def extract_username(func):
-    @wraps(func)
-    def decorated(*args, **kwargs):
-        # Format is assumed to be Authorization: Bearer TOKEN
-        auth_header = request.headers.get("Authorization", None)
-        if auth_header and auth_header.startswith("Bearer "):
-            token = auth_header.split(" ")[1]
-        else:
-            token = None
 
-        if not token:
-            return jsonify({"error": "Token is missing"})
-
-        try:
-            decoded_token = jwt.decode(token, current_app.config["SECRET_KEY"], algorithms=["HS256"])
-            username = decoded_token["user"]
-            request.username = username
-        except jwt.ExpiredSignatureError:
-            return jsonify({"error": "Token has expired", "expired": True}), 401
-        except jwt.InvalidTokenError:
-            return jsonify({"error": "Token is invalid"}), 401
-        except Exception as e:
-            return jsonify({"error": f"An error occurred: {str(e)}"})
-
-        return func(*args, **kwargs)
-
-    return decorated
-
-def generateToken(username):
-    expiration_time = datetime.utcnow() + timedelta(hours=10)
-    payload = {
-        "user": username,
-        "exp": expiration_time
-    }
-    token = jwt.encode(payload, current_app.config["SECRET_KEY"], algorithm = "HS256")
-    return token
-
-def generateUsername():
-    lastid = user_collection.count_documents({}) + 1
-    username = "user" + str(lastid)
-    return username
-
-def get_all_user_workouts_internal(user, sort=True):
+def get_all_user_workouts_internal(user, sort=True, require_public = False):
     user_workout_doc = user_workouts.find_one({"user":user})
     if not user_workout_doc:
         return False
@@ -60,10 +16,25 @@ def get_all_user_workouts_internal(user, sort=True):
             workout["_id"] = str(workout["_id"])
             workouts.append(workout)
     if sort:
-        workouts = sort_workout_list(workouts)
+        workouts = sort_workout_list(workouts, require_public)
     return workouts
 
-def get_all_user_workout_templates_internal(user, sort=True):
+
+def get_all_user_exercises_internal(user):
+    user_exercise_doc = user_exercises.find_one({"user":user})
+    if not user_exercise_doc:
+        return False
+
+    exercise_ids = user_exercise_doc["exercise_ids"]
+    exercises = []
+    for id in exercise_ids:
+        exercise = exercise_collection.find_one({"_id":ObjectId(id)})
+        if exercise is not None:
+            exercise["_id"] = str(exercise["_id"])
+            exercises.append(exercise)
+    return exercises
+
+def get_all_user_workout_templates_internal(user):
     user_workout_doc = user_workout_templates.find_one({"user":user})
     if not user_workout_doc:
         return False
@@ -75,8 +46,6 @@ def get_all_user_workout_templates_internal(user, sort=True):
         if workout is not None:
             workout["_id"] = str(workout["_id"])
             workouts.append(workout)
-    if sort:
-        workouts = sort_workout_list(workouts)
     return workouts
 
 
@@ -97,7 +66,7 @@ def tabulate_kpis(user):
         try:
             exercises = workout["workout"]["exercises"]
             for exercise in exercises:
-                all_exercises.append(list(exercise.keys())[0])
+                all_exercises.append(exercise["name"])
             ym_string = workout["yearMonth"]
             if ym_string not in list(workouts_by_month.keys()):
                 workouts_by_month[ym_string] = 1
@@ -116,7 +85,7 @@ def tabulate_kpis(user):
 
     return True
 
-def sort_workout_list(workout_list):
+def sort_workout_list(workout_list, require_public = False):
     month_list = []
     for workout in workout_list:
         if workout["yearMonth"] not in month_list:
@@ -130,9 +99,9 @@ def sort_workout_list(workout_list):
         appended = []
         for workout in workout_list:
             if workout["yearMonth"] == month:
-                if workout["workout"]["day"] not in list(day_dict.keys()):
+                if workout["workout"]["day"] not in list(day_dict.keys()) and (not require_public or require_public and workout["workout"]["isPublic"]):
                     day_dict[workout["workout"]["day"]] = [workout]
-                else:
+                elif  not require_public or require_public and workout["workout"]["isPublic"]:
                     day_dict[workout["workout"]["day"]].append(workout)
                 appended.append(workout)
  
@@ -149,7 +118,9 @@ def sort_workout_list(workout_list):
     return sorted_list
         
 def parse_workout_time(workout, key = "startTime"):
-    time = workout["workout"][key]
+    return parse_time(workout["workout"][key])
+
+def parse_time(time):
     offset = time.split(" ")[1]
     time_str = time.split(" ")[0]
     hours = int(time_str.split(":")[0])

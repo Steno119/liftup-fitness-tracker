@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta
 from flask import Blueprint, Flask, jsonify, request, current_app
 from db_collections import *
+from routes.auth import extract_username
 from util import *
 from bson.objectid import ObjectId
 
@@ -34,7 +35,6 @@ def add_workout_template():
         user_workout_templates.update_one({"user": username}, {"$push":{"workout_ids": workout_doc.inserted_id}})
     else:
         user_workout_templates.insert_one({"user":username, "workout_ids":[workout_doc.inserted_id]})
-    tabulate_kpis(username)
     return jsonify({"success": True, "_id": str(workout_doc.inserted_id)})
 
 @workout_bp.route("/get_user_workouts", methods=["GET","POST"])
@@ -45,7 +45,33 @@ def get_all_user_workouts():
     workouts = get_all_user_workouts_internal(username)
     if workouts is False:
         return jsonify({"success": False})
-    return jsonify({"success": True, "workouts": workouts})
+    return jsonify({"success": True, "workouts": sort_workout_list(workouts)})
+
+@workout_bp.route("/get_next_user_workout", methods=["GET","POST"])
+@extract_username
+def get_next_user_workout():
+    data = request.get_json()
+    username = request.username
+    workouts = get_all_user_workouts_internal(username)
+    if not workouts:
+        return jsonify({"success": False})
+
+    req_year_month = data["yearMonth"]
+    req_day = data["day"]
+    req_start_time = parse_time(data["startTime"])
+
+    req_time_string = req_year_month + str(req_day) + str(req_start_time)
+
+    sorted_workouts = sort_workout_list(workouts)
+    for workout in sorted_workouts:
+        year_month = workout["yearMonth"]
+        day = workout["workout"]["day"]
+        start_time = parse_workout_time(workout)
+        time_string = year_month + str(day) + str(start_time)
+        if (time_string >= req_time_string):
+            return jsonify({"success": True, "workout": workout})
+    
+    return jsonify({"success": False})
 
 @workout_bp.route("/get_user_workout_templates", methods=["GET","POST"])
 @extract_username
@@ -54,22 +80,30 @@ def get_user_workout_templates():
     username = request.username
     workouts = get_all_user_workout_templates_internal(username)
     if workouts is False:
-        return jsonify({"success": False})
+        return jsonify({"success": True, "workouts":[]})
     return jsonify({"success": True, "workouts": workouts})
 
 
-
 @workout_bp.route("/get_workout_by_id", methods=["GET","POST"])
+@extract_username
 def get_workout_by_id():
     data = request.get_json()
+    user = request.username
     _id = data.get("_id")
-    workout_doc = workout_collection.find_one({"_id":ObjectId(_id)})
-    if not workout_doc:
-        print("no workout found")
-        return jsonify({"success": False })
+    try:
+        workout_doc = workout_collection.find_one({"_id":ObjectId(_id)})
+        if not workout_doc:
+            print("no workout found")
+            return jsonify({"success": False })
+    except:
+        print("id format error")
+        return jsonify({"success": False})
     workout_doc["_id"] = str(workout_doc["_id"])
+    if workout_doc["user"] == user or workout_doc["workout"]["isPublic"]:
+        return jsonify({"success": True, "workout": workout_doc})
+    else:
+        return jsonify({"success": False, "workout": {}})
 
-    return jsonify({"success": True, "workout": workout_doc})
 
 @workout_bp.route("/delete_workout_by_id", methods=["GET","POST"])
 @extract_username
@@ -80,8 +114,9 @@ def delete_workout_by_id():
     try:
         result = workout_collection.delete_one({"_id": ObjectId(_id)})
         user_workout = user_workouts.find_one({"user":username})
-        updated_list = user_workout["workout_ids"].remove(ObjectId(_id))
-        updated_doc = user_workouts.update_one({"user": user}, {"$set": {"workout_ids": updated_list}})
+        workout_list = user_workout["workout_ids"]
+        workout_list.remove(ObjectId(_id))
+        updated_doc = user_workouts.update_one({"user": username}, {"$set": {"workout_ids": workout_list}})
         
     except:
         return jsonify({"success": False})
@@ -111,11 +146,12 @@ def delete_workout_template_by_id():
     try:
         result = workout_template_collection.delete_one({"_id": ObjectId(_id)})
         user_workout_template = user_workout_templates.find_one({"user":username})
-        updated_list = user_workout_template["workout_ids"].remove(ObjectId(_id))
-        updated_doc = user_workout_templates.update_one({"user": user}, {"$set": {"workout_ids": updated_list}})
+        workout_template_list = user_workout_template["workout_ids"]
+        workout_template_list.remove(ObjectId(_id))
+        updated_doc = user_workout_templates.update_one({"user": username}, {"$set": {"workout_ids": workout_template_list}})
     except:
         return jsonify({"success": False})
-    
+
     return jsonify({"success": True})
 
 
@@ -146,6 +182,19 @@ def update_workout_by_id():
         return jsonify({"success": False})
     user = workout_collection.find_one({"_id": ObjectId(_id)})["user"]
     tabulate_kpis(user)
+
+    return jsonify({"success": True if update else False})
+
+@workout_bp.route("/update_workout_template_by_id", methods=["GET","POST"])
+def update_workout_template_by_id():
+    data = request.get_json()
+    _id = data.get("_id")
+    payload = data
+    del data["_id"]
+    try:
+        update = workout_template_collection.update_one({"_id": ObjectId(_id)}, {"$set": payload})
+    except:
+        return jsonify({"success": False})
 
     return jsonify({"success": True if update else False})
 

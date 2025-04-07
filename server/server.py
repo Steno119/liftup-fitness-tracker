@@ -10,6 +10,9 @@ from routes.auth import auth_bp
 from routes.workouts import workout_bp
 from routes.settings import settings_bp
 from routes.community import community_bp
+from routes.exercises import exercise_bp
+
+from util import *
 
 
 load_dotenv()
@@ -22,12 +25,10 @@ if not SECRET_KEY:
     )
 app.config['SECRET_KEY'] = SECRET_KEY
 
-app.register_blueprint(login_bp)
-app.register_blueprint(auth_bp)
-app.register_blueprint(workout_bp)
-app.register_blueprint(settings_bp)
-app.register_blueprint(community_bp)
+blueprints = [login_bp, auth_bp, workout_bp, settings_bp, community_bp, exercise_bp]
 
+for blueprint in blueprints:
+    app.register_blueprint(blueprint)
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
